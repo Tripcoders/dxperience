@@ -286,7 +286,7 @@ export default function FuzzyCritterFooter({
   email,
   columns = DEFAULT_COLUMNS,
   legal = DEFAULT_LEGAL,
-  copyright = "© 2026 Tuftworks",
+  copyright = "© 2027 Tuftworks",
   critters = DEFAULT_CRITTERS,
   gravity = 2600,
   bounce = 0.32,
@@ -312,6 +312,7 @@ export default function FuzzyCritterFooter({
     live.current = { onDrop, onCritterClick, sound, volume };
   });
   const [ready, setReady] = React.useState(false);
+  const [webglFailed, setWebglFailed] = React.useState(false);
 
   // ---- the scene: creatures, physics, pointer ----
   React.useEffect(() => {
@@ -322,6 +323,7 @@ export default function FuzzyCritterFooter({
     try {
       gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     } catch {
+      setWebglFailed(true);
       return; // no WebGL: the footer still works, just without its residents
     }
     gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));

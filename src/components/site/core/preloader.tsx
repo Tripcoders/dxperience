@@ -85,7 +85,7 @@ export function Preloader({
             animate={{ opacity: clearing ? 0 : 1 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
-            <span className="dx-label text-white/50">©2026</span>
+            <span className="dx-label text-white/50">©2027</span>
           </motion.div>
         </div>
       )}

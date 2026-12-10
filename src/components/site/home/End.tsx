@@ -114,7 +114,7 @@ export function End() {
   const pillY = useTransform(
     scrollYProgress,
     [0.04, 0.5, 0.85, 1],
-    [reduced ? 0 : 30, 0, 0, reduced ? 0 : -110],
+    [reduced ? 0 : 30, 0, 0, reduced ? 0 : -260],
   );
 
   return (

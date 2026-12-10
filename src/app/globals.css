@@ -3775,7 +3775,7 @@ body.is-dark #header-logo {
   border-radius: clamp(18px, 1.4vw, 28px);
   overflow: hidden;
   border: none;
-  background: #0a0b10;
+  background: transparent;
   box-shadow: 0 34px 90px rgb(10 10 18 / 0.22);
 }
 @media (max-width: 812px) {
@@ -3802,7 +3802,7 @@ body.is-dark #header-logo {
   inset: 0;
   border-radius: inherit;
   overflow: hidden;
-  background: #0a0b10;
+  background: transparent;
   container-type: inline-size;
 }
 .btl-panel-window .ml-window {
@@ -4355,6 +4355,13 @@ body.is-dark #header-logo {
   z-index: -1;
   pointer-events: none;
   transition: opacity 0.45s ease;
+  /* Fallback: subtle brand ink wash so the background reads even if
+     WebGL2 isn't available (some mobile browsers). The DotField canvas
+     paints over this when it wakes. */
+  background:
+    radial-gradient(ellipse 70% 40% at 20% 10%, rgba(26, 47, 251, 0.10), transparent 45%),
+    radial-gradient(ellipse 50% 30% at 85% 25%, rgba(136, 50, 247, 0.08), transparent 40%),
+    radial-gradient(ellipse 60% 35% at 50% 70%, rgba(26, 47, 251, 0.06), transparent 50%);
 }
 .dot-bg.is-dipping {
   opacity: 0;

@@ -231,7 +231,7 @@ export function Footer({ view }: { view: RouteView }) {
             email={site.email}
             columns={COLUMNS}
             legal={LEGAL}
-            copyright={`© ${new Date().getFullYear()} ${site.name}`}
+            copyright={`© 2027 ${site.name}`}
           />
         </div>
       </div>
