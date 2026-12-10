@@ -1,0 +1,374 @@
+/* ============================================================
+   DESIGN SESSION — the living design-process visual (reel card)
+   A wireframe browser canvas where agent cursors shift UI elements
+   in real time; the human director approves (see ./DesignSession.tsx).
+   ============================================================ */
+
+.design-session {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 70% 0%, rgb(26 47 251 / 0.14), transparent 55%),
+    radial-gradient(100% 80% at 10% 100%, rgb(139 47 247 / 0.12), transparent 60%),
+    #0b0b12;
+}
+
+/* The border beam — a rotating conic highlight hugging the stage's rim
+   (the site's blue→purple→pink thread colors). */
+@property --ds-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.ds-beam {
+  position: absolute;
+  inset: 7.5%;
+  border-radius: 12px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--ds-beam-angle),
+    transparent 0deg,
+    transparent 240deg,
+    #1a2ffb 285deg,
+    #8b2ff7 315deg,
+    #f255a8 345deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: ds-beam-spin 4.5s linear infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+@keyframes ds-beam-spin {
+  to {
+    --ds-beam-angle: 360deg;
+  }
+}
+
+/* The stage — the wireframe browser box. */
+.ds-stage {
+  position: absolute;
+  inset: 7.5%;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(13 14 18 / 0.72);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+/* Chrome — the browser bar. */
+.ds-chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 9.5%;
+  position: relative;
+  min-height: 26px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+}
+.ds-chrome-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.ds-chrome-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+}
+.ds-chrome-url {
+  flex: 1;
+  height: 62%;
+  max-width: 46%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.07);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-family: var(--font-tech);
+  font-size: clamp(6px, 0.62vw, 9px);
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.4);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ds-chrome-pill {
+  font-family: var(--font-tech);
+  font-size: clamp(6px, 0.58vw, 8.5px);
+  letter-spacing: 0.08em;
+  color: #19c37d;
+  border: 1px solid rgb(25 195 125 / 0.35);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+/* The canvas — the dot-grid design surface. */
+.ds-canvas {
+  position: absolute;
+  inset: 9.5% 0 0 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.1px);
+  background-size: 3.2% 5.5%;
+}
+
+/* The nav skeleton (static). */
+.ds-nav {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 3.2%;
+  height: 7.4%;
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  padding: 0 2.2%;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.02);
+}
+.ds-nav-mark {
+  width: 4.6%;
+  height: 58%;
+  border-radius: 4px;
+  background: rgb(26 47 251 / 0.55);
+  box-shadow: 0 0 12px rgb(26 47 251 / 0.35);
+}
+.ds-nav-line {
+  width: 9%;
+  height: 26%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+}
+.ds-nav-line:nth-of-type(3) {
+  width: 6.5%;
+}
+.ds-nav-btns {
+  margin-left: auto;
+  width: 12%;
+  height: 42%;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+}
+
+/* The moving elements — wireframe boxes. */
+.ds-elem {
+  position: absolute;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.035);
+  padding: 4.5% 5%;
+  will-change: left, top, width, height;
+}
+.ds-hero .ds-elem-head {
+  display: block;
+  width: 58%;
+  height: 15%;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.34);
+  margin-bottom: 7%;
+}
+.ds-elem-line {
+  display: block;
+  width: 84%;
+  height: 7%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.13);
+  margin-bottom: 4.5%;
+}
+.ds-elem-line.is-short {
+  width: 55%;
+}
+.ds-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(135deg, rgb(139 47 247 / 0.14), rgb(26 47 251 / 0.12)),
+    rgb(255 255 255 / 0.03);
+  border-color: rgb(139 47 247 / 0.35);
+}
+.ds-media-glyph {
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1.5px solid rgb(255 255 255 / 0.3);
+  position: relative;
+}
+.ds-media-glyph::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.22);
+}
+.ds-cta {
+  display: flex;
+  align-items: center;
+  gap: 8%;
+  padding: 0 6%;
+  border-color: rgb(242 85 168 / 0.5);
+  background: rgb(242 85 168 / 0.1);
+}
+.ds-cta-dot {
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: #f255a8;
+  box-shadow: 0 0 10px rgb(242 85 168 / 0.6);
+}
+.ds-cta-label {
+  flex: 1;
+  height: 34%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.4);
+}
+
+/* The sketched module. */
+.ds-module {
+  position: absolute;
+  left: 45%;
+  top: 56%;
+  width: 49%;
+  height: 31%;
+}
+.ds-module-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ds-sketch-dash {
+  fill: none;
+  stroke: rgb(26 47 251 / 0.55);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 2.4;
+  vector-effect: non-scaling-stroke;
+  rx: 9px;
+}
+.ds-sketch-draw {
+  fill: none;
+  stroke: #1a2ffb;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  rx: 9px;
+  filter: drop-shadow(0 0 6px rgb(26 47 251 / 0.55));
+}
+.ds-module-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  border: 1px solid rgb(26 47 251 / 0.45);
+  background: rgb(26 47 251 / 0.09);
+  padding: 6% 6%;
+  opacity: 0;
+}
+.ds-module-body .ds-elem-head {
+  display: block;
+  width: 46%;
+  height: 14%;
+  border-radius: 5px;
+  background: rgb(26 47 251 / 0.6);
+  margin-bottom: 7%;
+}
+.ds-module-body .ds-elem-line {
+  display: block;
+  width: 78%;
+  height: 6.5%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  margin-bottom: 4.5%;
+}
+
+/* The approval chip. */
+.ds-chip {
+  position: absolute;
+  left: 68%;
+  top: 71%;
+  transform: translate(-50%, -50%) scale(0.6);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.5em 0.95em 0.5em 0.7em;
+  border-radius: 999px;
+  border: 1px solid rgb(25 195 125 / 0.5);
+  background: rgb(13 20 16 / 0.92);
+  color: #2fe28f;
+  font-family: var(--font-tech);
+  font-size: clamp(7px, 0.72vw, 10.5px);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  z-index: 4;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.4);
+}
+.ds-chip svg {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
+
+/* The cursors — agent arrows with name tags. */
+.ds-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--ds-hue, #fff);
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.45));
+}
+.ds-cursor-arrow {
+  width: clamp(14px, 1.3vw, 20px);
+  height: clamp(14px, 1.3vw, 20px);
+  flex: none;
+}
+.ds-cursor-tag {
+  margin-top: 1px;
+  font-family: var(--font-tech);
+  font-size: clamp(6.5px, 0.6vw, 9px);
+  letter-spacing: 0.07em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgb(11 11 18 / 0.88);
+  border: 1px solid currentColor;
+  color: currentColor;
+  white-space: nowrap;
+}
+.ds-cursor-human {
+  color: #ffffff;
+  opacity: 0;
+}
+.ds-cursor-human .ds-cursor-tag {
+  border-color: rgb(255 255 255 / 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-beam {
+    animation: none;
+    background: conic-gradient(
+      from 90deg,
+      transparent 0deg,
+      transparent 240deg,
+      #1a2ffb 285deg,
+      #8b2ff7 315deg,
+      #f255a8 345deg,
+      transparent 360deg
+    );
+  }
+}

@@ -1,0 +1,15 @@
+/* VariableProximity (React Bits port) — the type is paired with a variable
+   font from the outside (see the hero displays); only the screen-reader
+   helper lives here. */
+
+.vp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

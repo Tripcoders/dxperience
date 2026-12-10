@@ -1,0 +1,37 @@
+/* WindowReveal — the window-open container reveal (see ui/window-reveal).
+   The wrapper takes the child's layout slot; the pane clips and scales
+   from its bottom corner; the content counter-scales inside it, holding
+   still while the window opens. GSAP drives all of it — with JS off,
+   the content simply shows, full size (no hidden fallback state). */
+
+.wr {
+  display: block;
+}
+
+.wr-pane {
+  display: block;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.wr-content {
+  display: block;
+  will-change: transform;
+}
+
+/* Grid/flex stretch: when the wrapper is told to fill its cell (h-full),
+   the pane and content chain that height down so equal-height card rows
+   keep working through the reveal. On auto-height wrappers these resolve
+   to auto, so nothing changes for aspect-driven frames. */
+.wr.h-full,
+.wr.h-full > .wr-pane,
+.wr.h-full > .wr-pane > .wr-content {
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-pane,
+  .wr-content {
+    will-change: auto;
+  }
+}

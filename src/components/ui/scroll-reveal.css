@@ -1,0 +1,20 @@
+/* ScrollReveal — structure only. Sizing, weight and color are inherited
+   from the section typography (containerClassName / textClassName). */
+.scroll-reveal {
+  margin: 0;
+}
+
+.scroll-reveal-text {
+  display: block;
+}
+
+.scroll-reveal-word,
+.scroll-reveal-piece {
+  display: inline-block;
+}
+
+/* RevealPiece — the element-mode inner span fills its wrapper so
+   stretched grid/flex cards keep their height through the reveal. */
+.scroll-reveal-text.reveal-piece-inner {
+  height: 100%;
+}

@@ -1,0 +1,696 @@
+/* ============================================================
+   MODEL LAB — the provider arena (Brought to Life)
+   A flat, terminal-dark console streaming the model stretch test:
+   the spec strip, four big provider blocks on a 2×2 board — each card
+   wrapped in the border-beam package's own traveling colorful glow
+   (size md, added as is) — the per-card terminal readout
+   (app · ide · reasoning depth), the benchmark bars, and the serving
+   status bar (see ./ModelLab.tsx).
+   STRICTLY MONOCHROME (the codex.md register): flat ink surfaces,
+   hairlines, quiet gray glyphs, white figures — the only color on the
+   board is the beams' own motion (plus the green live/success tells).
+   Window chrome keeps the `ml-` names the globals'
+   .btl-panel-window overrides target.
+   ============================================================ */
+
+.model-lab {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Flat terminal ink — no washes, no glows. */
+  background: #0a0b10;
+}
+
+.ml-window {
+  position: absolute;
+  inset: 6.5% 6%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  /* No stroke — the console is the flat ink itself; the cards' border
+     beams carry the edges. */
+  border: none;
+  background: rgb(10 11 15 / 0.85);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 30px 80px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  overflow: hidden;
+}
+
+.ml-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 13px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.045),
+    rgb(255 255 255 / 0.015)
+  );
+  flex: none;
+}
+.ml-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.ml-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+}
+.ml-title {
+  font-family: var(--font-tech);
+  font-size: clamp(8px, 0.72vw, 11px);
+  letter-spacing: 0.05em;
+  color: rgb(255 255 255 / 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ml-path {
+  color: rgb(255 255 255 / 0.3);
+  margin-left: 6px;
+}
+.ml-badge {
+  margin-left: auto;
+  font-family: var(--font-tech);
+  font-size: clamp(7px, 0.6vw, 9px);
+  letter-spacing: 0.1em;
+  color: #2fe28f;
+  border: 1px solid rgb(47 226 143 / 0.4);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   The arena body — generous spacing between every band
+   ============================================================ */
+
+.ma-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.7cqw, 18px);
+  padding: clamp(14px, 2.1cqw, 24px);
+}
+
+/* ---- The spec strip — three fixed lines (no layout shift) ---- */
+.ma-lines {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px, 0.55cqw, 6px);
+  font-family: var(--font-tech);
+  font-size: clamp(9px, 1.1cqw, 14px);
+  line-height: 1.5;
+  min-height: calc(3em * 1.5 + 2 * clamp(3px, 0.55cqw, 6px));
+}
+.ma-line {
+  display: flex;
+  gap: 0.6em;
+  align-items: baseline;
+  color: rgb(255 255 255 / 0.62);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ma-line[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.ma-prefix {
+  color: rgb(255 255 255 / 0.35);
+  flex: none;
+}
+.ma-cmd .ma-prefix {
+  color: #2fe28f;
+}
+.ma-ok .ma-prefix {
+  color: #2fe28f;
+}
+.ma-verdict {
+  color: #fff;
+}
+.ma-verdict .ma-prefix {
+  color: var(--ma-verdict, #f0bc14);
+}
+
+/* ---- The provider board — four big terminal blocks, 2×2 ---- */
+.ma-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: clamp(10px, 1.3cqw, 20px);
+}
+
+/* ---- One provider block ---- */
+/* The slot IS the grid cell; the border-beam package's wrapper fills it
+   completely and the card fills the wrapper — the package's traveling
+   colorful glow is THE border beam (no other edge treatment). */
+.ma-beam-slot {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+.ma-beam-wrap {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ma-beam-wrap > .ma-card {
+  width: 100%;
+  height: 100%;
+}
+.ma-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.65cqw, 8px);
+  padding: clamp(12px, 1.6cqw, 22px);
+  /* Rounder and taller — the card reads as a soft console tile: the
+     wider 1240 board carries the height, the radius tracks it in cqw. */
+  border-radius: clamp(12px, 1.6cqw, 22px);
+  /* No stroke of its own — the border-beam package owns the edge; a
+     quiet hairline keeps the card defined between the beam's passes. */
+  border: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  /* Flat ink panel — one step darker than the board. */
+  background: #0e0f16;
+  color: rgb(255 255 255 / 0.82);
+  font: inherit;
+  text-align: left;
+  /* The arena is a terminal surface — the native caret cursor rides it
+     (the custom cursor swaps to text mode over the whole arena). */
+  cursor: text;
+  overflow: hidden;
+  transition:
+    background 0.35s ease,
+    transform 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ma-card:hover {
+  background: #12131c;
+  transform: translateY(-2px);
+}
+.ma-card:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.85);
+  outline-offset: 2px;
+}
+
+/* ---- The border beam — THE PACKAGE'S OWN ----
+   The old conic ring is gone entirely: every card is wrapped in the
+   border-beam package's <BorderBeam size="md" colorVariant="colorful">,
+   added as is. The package paints and animates its own traveling glow
+   around the card's rounded perimeter, so this sheet carries no beam
+   of its own — only the card's flat ink, its hairline and the states. */
+/* Serving — a soft white halo lifts the served card (monochrome). */
+.ma-card[data-serving] {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 0 24px rgb(255 255 255 / 0.07),
+    0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+/* Card head — the clean round logo + names. No chip fill, no border:
+   just the provider's own mark in its own color on the flat panel. */
+.ma-card-top {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1cqw, 14px);
+  min-width: 0;
+}
+.ma-ico {
+  flex: none;
+  width: clamp(34px, 4.2cqw, 54px);
+  height: clamp(34px, 4.2cqw, 54px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  /* Monochrome identity — the mark itself in white on a hairline
+     circle (the color lives in the border beam, not the logo). */
+  color: rgb(255 255 255 / 0.92);
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.ma-ico svg {
+  width: 62%;
+  height: 62%;
+}
+.ma-names {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ma-name {
+  font-size: clamp(11px, 1.45cqw, 19px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ma-model {
+  font-family: var(--font-tech);
+  font-size: clamp(9px, 1cqw, 13px);
+  color: rgb(255 255 255 / 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- THE BEST-FOR TAG — the task lane this model wins. The arena's
+   whole point: the best model for the task, never one model for
+   everything. A quiet monochrome pill riding the card's top-right
+   corner (white on ink — the codex.md register). ---- */
+.ma-best {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-tech);
+  font-size: clamp(7.5px, 0.82cqw, 11px);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+  padding: 0.28em 0.75em;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.05);
+  white-space: nowrap;
+}
+.ma-best-spark {
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: rgb(255 255 255 / 0.9);
+  flex: none;
+}
+
+/* ---- THE LIVE RUN METRICS — the “how it's working” readout: throughput
+   wobbling in the provider's band while it streams, the run's cost and
+   the criteria met ticking up. ---- */
+.ma-metrics {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.4cqw, 20px);
+  padding: clamp(4px, 0.7cqw, 9px) clamp(7px, 1cqw, 14px);
+  border-radius: clamp(4px, 0.55cqw, 8px);
+  background: rgb(0 0 0 / 0.3);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  font-family: var(--font-tech);
+  font-size: clamp(8.5px, 0.98cqw, 12.5px);
+  line-height: 1.5;
+}
+.ma-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  color: rgb(255 255 255 / 0.38);
+  white-space: nowrap;
+}
+.ma-metric b {
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.82);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+}
+.ma-metric[data-live] b {
+  color: #fff;
+}
+/* the streaming tell — the throughput figure breathes while it works */
+.ma-metric b[data-stream] {
+  animation: ma-stream 1.4s ease-in-out infinite;
+}
+@keyframes ma-stream {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+/* ---- The config readout — the terminal's own selection line: the app
+   it pulled from the provider, the IDE it is driving, and its
+   reasoning depth, laid out as one command row on the wide blocks. ---- */
+.ma-config {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: clamp(10px, 1.6cqw, 22px);
+  row-gap: clamp(2px, 0.4cqw, 5px);
+  padding: clamp(5px, 0.8cqw, 10px) clamp(7px, 1cqw, 14px);
+  border-radius: clamp(4px, 0.55cqw, 8px);
+  background: rgb(0 0 0 / 0.32);
+  border: 1px solid rgb(255 255 255 / 0.07);
+  font-family: var(--font-tech);
+  font-size: clamp(9px, 1cqw, 13px);
+  line-height: 1.5;
+}
+.ma-cfg-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  min-width: 0;
+}
+.ma-cfg-key {
+  flex: none;
+  color: rgb(255 255 255 / 0.34);
+}
+.ma-cfg-key::before {
+  content: "› ";
+  color: rgb(255 255 255 / 0.5);
+}
+.ma-cfg-val {
+  color: rgb(255 255 255 / 0.74);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ma-cfg-think {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+.ma-think-dots {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+}
+.ma-think-dots i {
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+}
+.ma-think-dots i[data-on] {
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0 3px rgb(255 255 255 / 0.35);
+}
+.ma-cfg-think-label {
+  color: rgb(255 255 255 / 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The chatter / finish line */
+.ma-status {
+  font-family: var(--font-tech);
+  font-size: clamp(9px, 1.05cqw, 13.5px);
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 1.45em;
+}
+.ma-status[data-live] {
+  color: rgb(255 255 255 / 0.85);
+}
+.ma-card[data-done] .ma-status {
+  color: #2fe28f;
+}
+
+/* The output tail — the provider's signature lines growing up from
+   the bench (a log pinned above the benchmarks). While working the
+   tail streams one line at a time; done, the full set holds. */
+.ma-out {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  overflow: hidden;
+  font-family: var(--font-tech);
+  font-size: clamp(8.5px, 0.92cqw, 12px);
+  line-height: 1.5;
+}
+.ma-out-line {
+  color: rgb(255 255 255 / 0.48);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: ma-out-in 0.4s ease both;
+}
+.ma-card[data-done] .ma-out-line {
+  color: rgb(255 255 255 / 0.62);
+}
+.ma-card[data-winner] .ma-out-line {
+  color: rgb(255 255 255 / 0.88);
+}
+@keyframes ma-out-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* ---- The benchmarks — SWE-bench and HumanEval bars filling to the
+   provider's grade when it lands; the pass mark is the notch, and a
+   tick lands on the percentage when the bar clears it. Solid provider
+   color — no gradient fills. ---- */
+.ma-bench {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px, 0.45cqw, 6px);
+  font-family: var(--font-tech);
+  font-size: clamp(8.5px, 0.95cqw, 12.5px);
+  line-height: 1.4;
+}
+.ma-bench-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55em;
+  min-width: 0;
+}
+.ma-bench-label {
+  color: rgb(255 255 255 / 0.52);
+  letter-spacing: 0.04em;
+}
+.ma-bench-track {
+  position: relative;
+  height: clamp(3px, 0.45cqw, 5px);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  overflow: visible;
+}
+.ma-bench-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.88);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ma-bench-pass {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: rgb(255 255 255 / 0.3);
+}
+.ma-bench-pct {
+  color: rgb(255 255 255 / 0.45);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ma-bench-pct[data-set] {
+  color: rgb(255 255 255 / 0.78);
+}
+.ma-bench-row[data-pass] .ma-bench-pct {
+  color: #2fe28f;
+}
+.ma-bench-row[data-pass] .ma-bench-pct::after {
+  content: " ✓";
+  font-size: 0.85em;
+}
+.ma-card[data-winner] .ma-bench-row[data-pass] .ma-bench-pct {
+  color: #2fe28f;
+}
+
+/* The score meter */
+.ma-meter {
+  height: clamp(3px, 0.5cqw, 5px);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+.ma-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.88);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Card foot — the score + chips */
+.ma-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: clamp(15px, 2cqw, 26px);
+}
+.ma-score {
+  font-family: var(--font-tech);
+  font-size: clamp(14px, 2cqw, 27px);
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.ma-score[data-set] {
+  color: #fff;
+}
+.ma-card[data-winner] .ma-score[data-set] {
+  color: #fff;
+}
+.ma-badges {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.ma-chip {
+  font-family: var(--font-tech);
+  font-size: clamp(7px, 0.72cqw, 10px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.ma-chip-best {
+  color: #0b0b12;
+  background: #f2f3f8;
+  font-weight: 600;
+}
+.ma-chip-serve {
+  color: #2fe28f;
+  border: 1px solid rgb(47 226 143 / 0.5);
+  background: rgb(47 226 143 / 0.08);
+}
+
+/* ---- The status bar ---- */
+.ma-statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: clamp(5px, 0.8cqw, 9px) clamp(8px, 1.1cqw, 14px);
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.025);
+  font-family: var(--font-tech);
+  font-size: clamp(8px, 0.95cqw, 12px);
+  color: rgb(255 255 255 / 0.68);
+  white-space: nowrap;
+}
+.ma-sb-live {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 999px;
+  background: #2fe28f;
+  box-shadow: 0 0 8px rgb(47 226 143 / 0.8);
+  animation: ma-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ma-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.ma-sb-main {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The task-fit map — the best model per lane, riding the status bar's
+   right side (the arena's summary readout). */
+.ma-sb-fit {
+  flex: none;
+  margin-left: auto;
+  color: rgb(255 255 255 / 0.3);
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ma-sb-right {
+  margin-left: auto;
+  color: rgb(255 255 255 / 0.32);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1100px) {
+  .ma-sb-fit {
+    display: none;
+  }
+}
+
+/* ---- Responsive: the board stays 2×2; the phone register stacks the
+   four blocks into one readable column (everything visible, tails and
+   all — easy to follow each terminal in real time). ---- */
+@media (max-width: 700px) {
+  .ma-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+  /* The single-line config row wraps back into a stack. */
+  .ma-config {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+  /* The metrics row breathes wider on a phone column. */
+  .ma-metrics {
+    gap: 12px;
+  }
+  .ma-best {
+    font-size: 9px;
+  }
+}
+
+/* ---- Reduced motion: the beams park, everything else settles ---- */
+@media (prefers-reduced-motion: reduce) {
+  .ma-line,
+  .ma-meter-fill,
+  .ma-bench-fill,
+  .ma-card,
+  .ma-sb-live,
+  .ma-out-line {
+    transition: none;
+    animation: none;
+  }
+}

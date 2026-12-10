@@ -1,0 +1,302 @@
+/* ============================================================
+   CREW TERMINAL MODAL — the team terminal's bigger view.
+   Reuses the tt-* visual language from team-terminal.css (the crew
+   rail, the message rows, the typing dots); everything the expanded
+   console adds lives here: the overlay, the elastic panel, the
+   scrollable live thread, the composer and the spec upload.
+   ============================================================ */
+
+.ctm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 96; /* above the grain (60) + header (60), below nothing */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 40px);
+  background: rgb(4 5 9 / 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* The panel — the terminal, scaled up. The same flat ink slab as the
+   card (the Codex/Cursor/ChatGPT register): layered near-black
+   surfaces, a hairline frame, its own soft depth shadow. */
+.ctm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 100%);
+  height: min(78vh, 700px);
+  min-height: 480px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: #0e0e11;
+  color: #ececf1;
+  font-family: var(--font-plexmono), ui-monospace, monospace;
+  font-size: clamp(10.5px, 1.35vw, 13px);
+  line-height: 1.5;
+  box-shadow:
+    0 40px 120px rgb(0 0 0 / 0.55),
+    0 0 0 1px rgb(255 255 255 / 0.03) inset;
+  will-change: transform;
+}
+
+/* window chrome — wider than the card's, with the close at the right */
+.ctm-head {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.85em 1.1em;
+  position: relative;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  background: #0b0b0d;
+  flex: none;
+}
+.ctm-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #9a9aa2;
+  font-size: 0.92em;
+}
+.ctm-title b {
+  color: #f0bc14;
+  font-weight: 600;
+}
+.ctm-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+}
+.ctm-close {
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.07);
+  color: rgb(236 236 241 / 0.8);
+  font-size: 0.85em;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ctm-close:hover {
+  background: rgb(255 255 255 / 0.14);
+  transform: rotate(90deg);
+}
+
+/* the crew rail — a touch taller than the card's */
+.ctm-crew {
+  font-size: 1.06em;
+  flex: none;
+}
+
+/* the live thread — scrollable, fades at both ends */
+.ctm-thread {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 1em 1.15em 1.2em;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
+.ctm-thread::-webkit-scrollbar {
+  width: 6px;
+}
+.ctm-thread::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+}
+.ctm-thread::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  order: -1;
+  height: 1.4em;
+  margin: -1em 0 -0.6em;
+  background: linear-gradient(to bottom, #0e0e11, rgb(14 14 17 / 0));
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* the visitor's own row — right-aligned, ink chip, no avatar beam */
+.ctm-msg-visitor {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.ctm-msg-visitor .tt-msg-head {
+  justify-content: flex-end;
+}
+.ctm-msg-visitor .tt-msg-name {
+  color: #b9b9c2;
+}
+.ctm-msg-visitor .tt-msg-text {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  border-bottom-left-radius: 0.7em;
+  border-bottom-right-radius: 0.22em;
+}
+.ctm-visitor-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: #1f1f25;
+  color: #b9b9c2;
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* the composer */
+.ctm-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.8em 0.9em;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  background: #0b0b0d;
+  flex: none;
+}
+.ctm-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.ctm-attach {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.55em 0.8em;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  color: rgb(236 236 241 / 0.75);
+  font: inherit;
+  font-size: 0.86em;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background 0.25s ease;
+}
+.ctm-attach svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.ctm-attach:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.26);
+  color: #fff;
+  background: rgb(255 255 255 / 0.07);
+}
+.ctm-attach:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ctm-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.62em 0.95em;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  background: #16161b;
+  color: #ececf1;
+  font: inherit;
+  outline: none;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+.ctm-input::placeholder {
+  color: rgb(236 236 241 / 0.35);
+}
+.ctm-input:focus {
+  border-color: rgb(255 255 255 / 0.24);
+  background: #191920;
+}
+.ctm-input:disabled {
+  opacity: 0.55;
+}
+/* THE SEND — the same white ChatGPT round as the card's composer */
+.ctm-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.7em;
+  height: 2.7em;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #0e0e11;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.ctm-send svg {
+  width: 1.15em;
+  height: 1.15em;
+  translate: 0.04em -0.02em;
+}
+.ctm-send:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.05);
+}
+.ctm-send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.ctm-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* the status bar rides the composer's beat */
+.ctm-status {
+  border-top: 0;
+}
+
+/* phones — the panel fills the screen, the composer stays reachable */
+@media (max-width: 640px) {
+  .ctm {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    font-size: 12px;
+  }
+  .ctm-overlay {
+    padding: 0;
+  }
+  .ctm-crew {
+    font-size: 0.95em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctm,
+  .ctm-close,
+  .ctm-send,
+  .ctm-attach {
+    transition: none;
+  }
+}

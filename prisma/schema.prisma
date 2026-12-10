@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// DXPERIENCE — AI-forward UX & full-stack engineering studio
+// Contact form submissions from the /#/contact view.
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  service   String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+// Newsletter signups from the header menu + footer field.
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+// Live-chat threads from the "Let's work together" modal — every visitor
+// message lands here (name/contact optional) and can be relayed to
+// Telegram / WhatsApp through their bot APIs (see /api/live-chat).
+model LiveChatMessage {
+  id        String   @id @default(cuid())
+  threadId  String
+  name      String   @default("")
+  contact   String   @default("")
+  message   String
+  source    String   @default("site") // site | telegram | whatsapp
+  createdAt DateTime @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+// "Let's work together" inquiries from the finale modal — who they are,
+// their company, the message, and whether they're requesting the resume.
+// Every submission is relayed to the studio's messaging channels
+// (Telegram / WhatsApp) so it lands straight in the inbox (see
+// /api/work-together).
+model WorkInquiry {
+  id          String   @id @default(cuid())
+  name        String
+  role        String   @default("") // who they are
+  company     String   @default("")
+  message     String
+  wantsResume Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}

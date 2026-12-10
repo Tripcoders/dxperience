@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# Design Specification: Dark Quick-Settings / Payment UI (Nintendo Switch-inspired)\n\n## 1) Overall Layout Structure\n\nPure black canvas (#000000). Two stacked sections, centered, ~1080px wide with ~100px side margins.\n\n**Section A — \"Settings\" floating console panel** (top, ~75% of width, rounded ~32px, background #1C1C1E, soft large shadow):\n- Left rail (narrow, ~90px): Mario mushroom icon (top), \"9:26 / PM\" clock label, and a circular drop/water icon button (bottom).\n- Main area: \"Settings\" heading; below, a 4-column tile grid:\n  - Col 1 & 2 (narrow square tiles, 2×2): airplane (top-left), lock (top-right), green \"Home\" Wi‑Fi tile (bottom-left, active), notification bell (bottom-right).\n  - Col 3 (wide): \"Brightness / Normal\" card with a pill slider row (\"60\" with pause icon, then a brightness dial icon).\n  - Col 4 (wide): \"Sound / Nick 🔊\" card with a pill slider row (\"30\" with pause icon, then a speaker icon).\n- Right rail: \"Back\" label + circled \"B\" button; \"Ok\" label + circled \"A\" button (vertical stack, gamepad-style).\n- Bottom of main area: \"Data\" section heading; a table row card: \"System | Free | 4.2 GB | 12 Games\"; a second row is partially clipped below it. A Rabbid-in-Mario-hat 3D illustration sits on the right end of the row, overlapping.\n\n**Section B — Payment row** (below the panel, on pure black):\n- Three rounded input cards in a row (roughly 47% / 21% / 26% width): \"Card number / 4508 5043 4042 0022\" with Mastercard logo; \"Expiry date / 12/25\"; \"Security code / 604\" with \"?\" hint icon.\n- Bottom bar: left \"Save\" text + dark circular chevron-down button; right orange \"Next\" pill button.\n\n## 2) Exact Text Content\n- \"Settings\" · \"9:26\" / \"PM\" · \"Back\" / \"B\" · \"Ok\" / \"A\"\n- \"Brightness\" / \"Normal\" · \"60\" · \"Sound\" / \"Nick\" · \"30\"\n- \"Home\" (on green tile) · \"Data\"\n- \"System\" · \"Free\" · \"4.2 GB\" · \"12 Games\"\n- \"Card number\" / \"4508 5043 4042 0022\" · \"Expiry date\" / \"12/25\" · \"Security code\" / \"604\" · \"?\"\n- \"Save\" · \"Next\"\n\n## 3) Colors\n- Page background: #000000\n- Panel/card surfaces: #1C1C1E–#232325; tile cards slightly lighter than panel: #2A2A2C\n- Inner pills (sliders): #3A3A3C\n- Active green tile: #86D16A → ~#7BC85E (soft green); green Wi‑Fi glyph dark #1C4A1C\n- Accent orange (Next button): #F5820B / #F7941E, white text\n- Primary text: #FFFFFF; secondary labels: #8E8E93\n- Mastercard logo: red #EB001B + orange #F79E1B circles\n- Sound \"Nick\" speaker glyph: green #7ED957\n\n## 4) Typography\nSan Francisco / Inter-like sans.\n- \"Settings\": ~44–48px, semibold (600)\n- \"Data\", \"Save\", \"Next\", \"4.2 GB\": ~24–28px, medium/semibold\n- Card values (\"Normal\", \"Nick\", card number, \"12/25\", \"604\"): ~28–32px, medium, white\n- Small labels (\"Brightness\", \"Sound\", \"Card number\", \"Expiry date\", \"Security code\", \"System\", \"Free\", \"12 Games\", \"9:26\"): ~15–16px, regular, #8E8E93\n- \"B\"/\"A\" circles: ~16px white, 1px #555 border, 36px circle\n\n## 5) Component Styling\n- All cards: border-radius 24–28px, no visible border, subtle elevation/shadow on the main panel.\n- Square tiles: ~110×110px, radius ~28px, icon centered (gray #9A9A9E); active green tile has label \"Home\" under the Wi‑Fi icon in dark green.\n- Slider pills: fully rounded (pill), light-gray #3A3A3C, inner white \"60\"/\"30\" left, pause-bars icon right; dial/speaker icons sit outside pills in gray.\n- Data row: full-width bar, radius ~20px, columns spaced evenly; faint second row clipped underneath.\n- Input cards: dark #1C1C1E, radius ~24px, label top-left gray, value bottom-left white large; padding ~24px.\n- Save button: 44px dark gray circle (#2C2C2E) with white chevron-down.\n- Next: orange pill, ~110×48px, radius 24px, white semibold text.\n\n## 6) Icons / Illustrations\n- Top-left: 3D Mario super mushroom (red cap, white spots).\n- Tiles: airplane-mode plane, padlock, bell, Wi‑Fi arcs, all simple gray glyphs.\n- Brightness dial (sun/gear-dot icon), pause bars, speaker icons; green Bluetooth-style speaker glyph next to \"Nick\".\n- Bottom-left rail: circular drop/liquid icon.\n- Right of data row: 3D Rabbid character wearing a red Mario cap, peeking above the row edge.\n- Mastercard two-overlapping-circles logo; gray \"?\" circle in Security code card; chevron-down in Save button.\n\n## 7) Visual Style / Mood\nNintendo Switch-inspired dark quick-settings panel blended with a checkout screen. Soft, rounded, tactile \"bubbly\" cards, generous spacing, deep-black background with charcoal surfaces, one playful green active state and one orange CTA. Friendly game-console feel with 3D character accents; clean, minimal, modern.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1796749175,
+  "id": "202612090059103796ada35b0d423a",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612090059103796ada35b0d423a",
+  "usage": {
+    "completion_tokens": 1392,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 2032,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 3424
+  }
+}

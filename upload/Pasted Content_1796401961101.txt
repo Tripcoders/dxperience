@@ -1,0 +1,1182 @@
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+warp-grid.tsx
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+export type WarpItem = {
+  src: string;
+  alt: string;
+  title: string;
+  /** A short line under the title: what the work was. */
+  meta?: string;
+  href?: string;
+};
+
+type Props = {
+  items: WarpItem[];
+  /** How far the grid bends when the page moves fast, 0 (flat) to 1.5. */
+  warp?: number;
+  /** Each card's shape, width over height. */
+  aspect?: number;
+  className?: string;
+};
+
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const EASE = "cubic-bezier(0.19, 1, 0.22, 1)";
+
+/* Each card is a plane cut into a grid, drawn where its placeholder sits in the page. While the page scrolls, every
+   point is pushed out sideways from the centre line of the screen, by its distance from that line and by the square of
+   its distance from the screen's vertical middle. So inner edges stay put and outer edges bend: a card near the bottom
+   of the screen flares out at its bottom corners, one in the middle curves along its outer edge, one near the top
+   flares out at its top corners. Either direction, the same way; at rest it's flat. */
+const VERTEX = `#version 300 es
+in vec2 a_uv;
+uniform vec4 u_rect;   // the card's box in CSS pixels, on screen
+uniform vec2 u_view;   // the canvas in CSS pixels
+uniform float u_bend;  // 0 at rest, about 1 at a brisk scroll
+uniform float u_grow;  // the card's reveal, 0 just arrived to 1 fully in
+out vec2 v_uv;
+
+void main() {
+  vec2 size = u_rect.zw;
+  vec2 mid = u_rect.xy + size * 0.5;
+  float cx = u_view.x * 0.5;
+  // The reveal: an arriving card is smaller and turned so its outer bottom corner sits lower; it grows and straightens
+  // as it comes in. Both pivot on the card's inner bottom corner, so the inner and bottom edges barely move, the outer
+  // and top edges do, and the turn swings the inner top corner away from the middle, opening the gap between columns.
+  float g = u_grow * u_grow * (3.0 - 2.0 * u_grow);
+  // A single column (a card most of the screen wide) has no inner side: it grows from its bottom middle, straight,
+  // and from a gentler size, so one wide card doesn't read as a different layout.
+  float solo = step(u_view.x * 0.7, size.x);
+  float scale = mix(mix(0.71, 0.82, solo), 1.0, g);
+  float side = mid.x < cx ? -1.0 : 1.0;
+  float a = (1.0 - g) * 0.055 * side * (1.0 - solo);
+  vec2 pivot = vec2(-side * 0.5 * (1.0 - solo), 0.5) * size;
+  vec2 local = ((a_uv - 0.5) * size - pivot) * scale;
+  local = pivot + vec2(local.x * cos(a) - local.y * sin(a), local.x * sin(a) + local.y * cos(a));
+  vec2 p = mid + local;
+  // The flare, over the whole screen while it scrolls.
+  float yc = clamp((p.y - u_view.y * 0.5) / (u_view.y * 0.5), -1.4, 1.4);
+  p.x = cx + (p.x - cx) * (1.0 + u_bend * 0.05 * yc * yc);
+  vec2 clip = p / u_view * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  v_uv = a_uv;
+}`;
+
+const FRAGMENT = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+uniform sampler2D u_image;
+uniform vec2 u_image_size;
+uniform vec4 u_rect;
+uniform float u_radius;
+uniform float u_hover;
+uniform float u_grow;
+uniform vec2 u_view;
+out vec4 color;
+
+void main() {
+  // Rounded corners, in pixels of the card.
+  // The frame is drawn smaller while the card is arriving, so its corners are measured at that size.
+  float g = u_grow * u_grow * (3.0 - 2.0 * u_grow);
+  float solo = step(u_view.x * 0.7, u_rect.z);
+  float scale = mix(mix(0.71, 0.82, solo), 1.0, g);
+  vec2 size = u_rect.zw * scale;
+  vec2 q = abs(v_uv - 0.5) * size - (size * 0.5 - u_radius);
+  float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - u_radius;
+  float alpha = 1.0 - smoothstep(-0.75, 0.75, dist);
+  if (alpha <= 0.0) discard;
+  // Cover the card; a hovered picture eases in a touch.
+  float box = u_rect.z / u_rect.w;
+  float pic = u_image_size.x / u_image_size.y;
+  vec2 cover = pic > box ? vec2(box / pic, 1.0) : vec2(1.0, pic / box);
+  // The frame is a mask over the picture: while it's small the picture inside is larger, and it settles back as the
+  // frame grows, so the card opens onto the picture rather than shrinking it.
+  vec2 uv = (v_uv - 0.5) * cover * scale * scale * (1.0 - 0.05 * u_hover) + 0.5;
+  color = vec4(texture(u_image, uv).rgb * alpha, alpha);
+}`;
+
+type Card = { tex: WebGLTexture; w: number; h: number; ready: boolean; img: HTMLImageElement | null; hover: number; target: number; grow: number; goal: number };
+
+const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** The title, in letters behind a mask: they roll out upward while the page scrolls and roll back up from below,
+ *  one after another, once it settles. */
+function Roll({ text, shown }: { text: string; shown: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const spans = [...el.children] as HTMLSpanElement[];
+    // Already set on the first render, and always with reduced motion.
+    if (first.current || reducedMotion()) {
+      first.current = false;
+      spans.forEach((s) => Object.assign(s.style, { transition: "none", transform: shown || reducedMotion() ? "none" : "translateY(-110%)" }));
+      return;
+    }
+    if (!shown) {
+      spans.forEach((s, i) => Object.assign(s.style, { transition: `transform 420ms cubic-bezier(0.55, 0, 0.75, 0) ${i * 10}ms`, transform: "translateY(-110%)" }));
+      return;
+    }
+    spans.forEach((s) => Object.assign(s.style, { transition: "none", transform: "translateY(110%)" }));
+    void el.offsetWidth;
+    const raf = requestAnimationFrame(() =>
+      spans.forEach((s, i) => Object.assign(s.style, { transition: `transform 900ms ${EASE} ${i * 24}ms`, transform: "none" })),
+    );
+    return () => cancelAnimationFrame(raf);
+  }, [shown, text]);
+  return (
+    <span className="relative inline-block overflow-hidden pb-[0.14em] align-top" style={{ marginBottom: "-0.14em" }}>
+      <span className="sr-only">{text}</span>
+      <span ref={ref} aria-hidden="true">
+        {[...text].map((ch, i) => (
+          <span key={i} className="inline-block whitespace-pre will-change-transform">
+            {ch}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** The line under the title: a short run of scrambled characters while the page scrolls, typed back out in full
+ *  once it settles. */
+function Scramble({ text, shown }: { text: string; shown: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (first.current || reducedMotion()) {
+      first.current = false;
+      el.textContent = text;
+      return;
+    }
+    const glyphs = "ABCDEFGHJKLMNOPRSTUVWXYZ0123456789+*#&/()";
+    const noise = (n: number) => Array.from({ length: n }, () => glyphs[Math.floor(Math.random() * glyphs.length)]).join("");
+    const start = performance.now();
+    let frame = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (now - last > 50) {
+        last = now;
+        if (!shown) {
+          // Scrolling: a few flickering characters stand in for the line.
+          el.textContent = text.slice(0, 2) + noise(Math.min(text.length - 2, 3 + Math.floor(Math.random() * 4)));
+        } else {
+          // Settled: the real line types in left to right behind a short run of noise.
+          const done = clamp(Math.floor((now - start - 60) / 16), 0, text.length);
+          el.textContent = text.slice(0, done) + noise(Math.min(4, text.length - done));
+          if (done === text.length) return;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [shown, text]);
+  return (
+    <span aria-label={text}>
+      <span ref={ref} aria-hidden="true">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * A two-column grid of projects drawn in WebGL. Scroll and the cards' outer edges bend with the speed, flaring out
+ * near the top and bottom of the screen, then it all settles flat when you stop. While the page moves the titles roll away and
+ * the lines under them flicker; once it settles the titles roll back up letter by letter and the lines type in. A
+ * hovered card shows an arrow before its title.
+ */
+export function WarpGrid({ items, warp = 1, aspect = 3 / 2, className = "" }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const [gl, setGl] = useState(true);
+  // Whether the page has settled: titles and lines show when it has, and give way to the scroll while it moves.
+  const [settled, setSettled] = useState(true);
+  const settings = useRef({ warp });
+  useEffect(() => {
+    settings.current = { warp };
+  });
+
+  useEffect(() => {
+    const cv = canvas.current!;
+    const ctx = cv.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
+    if (!ctx) {
+      setGl(false);
+      return;
+    }
+    const g = ctx;
+    const shaders: WebGLShader[] = [];
+    const shader = (type: number, src: string) => {
+      const s = g.createShader(type)!;
+      g.shaderSource(s, src);
+      g.compileShader(s);
+      if (!g.getShaderParameter(s, g.COMPILE_STATUS)) console.warn("WarpGrid shader:", g.getShaderInfoLog(s));
+      shaders.push(s);
+      return s;
+    };
+    const program = g.createProgram()!;
+    g.attachShader(program, shader(g.VERTEX_SHADER, VERTEX));
+    g.attachShader(program, shader(g.FRAGMENT_SHADER, FRAGMENT));
+    g.linkProgram(program);
+    if (!g.getProgramParameter(program, g.LINK_STATUS)) {
+      setGl(false);
+      return;
+    }
+    g.useProgram(program);
+    const COLS = 24;
+    const ROWS = 18;
+    const pts: number[] = [];
+    for (let j = 0; j < ROWS; j++)
+      for (let i = 0; i < COLS; i++) {
+        const [x0, x1, y0, y1] = [i / COLS, (i + 1) / COLS, j / ROWS, (j + 1) / ROWS];
+        pts.push(x0, y0, x1, y0, x0, y1, x0, y1, x1, y0, x1, y1);
+      }
+    const buffer = g.createBuffer();
+    g.bindBuffer(g.ARRAY_BUFFER, buffer);
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array(pts), g.STATIC_DRAW);
+    const at = g.getAttribLocation(program, "a_uv");
+    g.enableVertexAttribArray(at);
+    g.vertexAttribPointer(at, 2, g.FLOAT, false, 0, 0);
+    const count = pts.length / 2;
+    const u = Object.fromEntries(["u_rect", "u_view", "u_bend", "u_image_size", "u_radius", "u_hover", "u_grow"].map((n) => [n, g.getUniformLocation(program, n)]));
+    g.enable(g.BLEND);
+    g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+
+    const slots = [...list.current!.querySelectorAll<HTMLElement>("[data-picture]")];
+    const links = [...list.current!.querySelectorAll<HTMLElement>("[data-card]")];
+    // Pictures still loading when this unmounts (or React mounts it twice in development) must not land in
+    // another mount's textures.
+    let live = true;
+    const loading: HTMLImageElement[] = [];
+    const cards: Card[] = items.map((it, i) => {
+      const tex = g.createTexture()!;
+      g.bindTexture(g.TEXTURE_2D, tex);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+      const card: Card = { tex, w: 1, h: 1, ready: false, img: null, hover: 0, target: 0, grow: -1, goal: 0 };
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      // A loaded picture waits to go to the GPU until its card comes near the screen (see upload), so a long grid
+      // doesn't stall the page uploading pictures nobody can see yet.
+      img.onload = async () => {
+        await img.decode().catch(() => {});
+        if (!live || g.isContextLost()) return;
+        card.img = img;
+        wake();
+      };
+      img.src = it.src;
+      loading.push(img);
+      return card;
+    });
+
+    // A hovered card eases its picture in.
+    const offs = links.map((el, i) => {
+      const enter = () => {
+        cards[i].target = 1;
+        wake();
+      };
+      const leave = () => {
+        cards[i].target = 0;
+        wake();
+      };
+      el.addEventListener("pointerenter", enter);
+      el.addEventListener("pointerleave", leave);
+      el.addEventListener("focusin", enter);
+      el.addEventListener("focusout", leave);
+      return () => {
+        el.removeEventListener("pointerenter", enter);
+        el.removeEventListener("pointerleave", leave);
+        el.removeEventListener("focusin", enter);
+        el.removeEventListener("focusout", leave);
+      };
+    });
+
+    // At most one picture a frame goes to the GPU, nearest the screen first, and only for cards within a screen of
+    // it. Once it's there, the picture in the page steps aside for the plane.
+    const upload = (y: number) => {
+      let pick = -1;
+      let best = Infinity;
+      cards.forEach((c, i) => {
+        if (c.ready || !c.img || !boxes[i]) return;
+        const top = boxes[i].y - y;
+        const d = top + boxes[i].h < 0 ? -(top + boxes[i].h) : Math.max(0, top - vh);
+        if (d < vh && d < best) {
+          best = d;
+          pick = i;
+        }
+      });
+      if (pick < 0) return false;
+      const c = cards[pick];
+      const img = c.img!;
+      g.bindTexture(g.TEXTURE_2D, c.tex);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+      g.generateMipmap(g.TEXTURE_2D);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      Object.assign(c, { w: img.naturalWidth, h: img.naturalHeight, ready: true, img: null });
+      slots[pick]?.querySelector("img")?.style.setProperty("opacity", "0");
+      redraw = true;
+      return true;
+    };
+
+    // Each placeholder's box, measured on the page (not the screen) once, and again whenever the layout changes, so
+    // no frame has to read layout.
+    let boxes: { x: number; y: number; w: number; h: number }[] = [];
+    let vw = 0;
+    let vh = 0;
+    let redraw = true;
+    const measure = () => {
+      const sy = window.scrollY;
+      boxes = slots.map((el) => {
+        const b = el.getBoundingClientRect();
+        return { x: b.left, y: b.top + sy, w: b.width, h: b.height };
+      });
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(vw * dpr);
+      cv.height = Math.round(vh * dpr);
+      g.viewport(0, 0, cv.width, cv.height);
+      redraw = true;
+    };
+    measure();
+    const ro = new ResizeObserver(() => {
+      measure();
+      wake();
+    });
+    ro.observe(list.current!);
+    addEventListener("resize", measure);
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lastY = window.scrollY;
+    let drawnY = NaN;
+    let speed = 0;
+    let frame = 0;
+    let calm = true;
+    let calmSince = 0;
+    let lastT = performance.now();
+    // Runs only while the grid is on screen, and only while something moves: the page scrolling, the bend settling
+    // or a hover easing. Scroll, the pointer, a picture arriving or a resize wakes it.
+    const watched = list.current!;
+    let running = false;
+    let onScreen = true;
+    const wake = () => {
+      if (running || !onScreen) return;
+      running = true;
+      lastY = window.scrollY;
+      // A fresh clock, so the first frame after a rest doesn't jump.
+      lastT = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+    const watch = new IntersectionObserver(
+      ([e]) => {
+        onScreen = e.isIntersecting;
+        wake();
+      },
+      { rootMargin: "100px" },
+    );
+    watch.observe(watched);
+    addEventListener("scroll", wake, { passive: true });
+
+    const tick = () => {
+      if (!onScreen) {
+        running = false;
+        return;
+      }
+      const y = window.scrollY;
+      // Pixels per frame, eased toward; a brisk scroll bends it fully, a flick can't fold it.
+      const raw = reduced ? 0 : clamp(Math.abs(y - lastY) / 34, 0, 1.2);
+      lastY = y;
+      speed += (raw - speed) * 0.12;
+      let moving = speed > 0.001;
+      // A picture went up this frame: keep going while more near the screen are waiting.
+      if (upload(y)) moving = true;
+      // The reveal's clock, also used by the hover.
+      const dtr = Math.min(0.05, (performance.now() - lastT) / 1000);
+      lastT = performance.now();
+      // A hovered picture eases in slowly, about 0.8s to settle.
+      const ease = 1 - Math.exp(-dtr * 5);
+      for (const c of cards) {
+        c.hover += (c.target - c.hover) * ease;
+        if (Math.abs(c.target - c.hover) > 0.002) moving = true;
+      }
+      // The reveal. A card off the screen resets small; one on it aims for how far it has come in from the edge it
+      // entered by (either, so it works scrolling up too) and never shrinks back while it stays on screen. It follows
+      // that aim with a lag, so a fast scroll carries cards past before they finish growing and a slow one lets them.
+      const follow = 1 - Math.exp(-dtr * 4.5);
+      boxes.forEach((b, i) => {
+        const c = cards[i];
+        const top = b.y - y;
+        const seen = top < vh && top + b.h > 0;
+        const reach = reduced ? 1 : clamp(Math.min(vh - top, top + b.h) / (vh * 0.55), 0, 1);
+        if (!seen) {
+          c.goal = 0;
+          c.grow = reduced ? 1 : 0;
+          return;
+        }
+        // Cards already on screen when the page opens (even part cut off, as after a reload that restores the scroll)
+        // start full size, without growing in.
+        if (c.grow < 0) c.goal = c.grow = 1;
+        // Once the page has settled, every card on screen finishes growing.
+        c.goal = Math.max(c.goal, calm ? 1 : reach);
+        c.grow += (c.goal - c.grow) * follow;
+        if (Math.abs(c.goal - c.grow) > 0.002) moving = true;
+      });
+      // The text gives way once the page is clearly moving, and comes back once it has been calm for a moment.
+      if (!reduced) {
+        if (speed > 0.12) {
+          calmSince = 0;
+          if (calm) setSettled((calm = false));
+        } else if (!calm && speed < 0.04) {
+          calmSince ||= performance.now();
+          if (performance.now() - calmSince > 140 || !moving) setSettled((calm = true));
+          else moving = true;
+        }
+      }
+      if (moving || redraw || y !== drawnY) {
+        redraw = false;
+        drawnY = y;
+        g.clearColor(0, 0, 0, 0);
+        g.clear(g.COLOR_BUFFER_BIT);
+        g.uniform2f(u.u_view, vw, vh);
+        g.uniform1f(u.u_bend, speed * settings.current.warp);
+        boxes.forEach((b, i) => {
+          const top = b.y - y;
+          if (top + b.h < -200 || top > vh + 200 || !cards[i].ready) return;
+          const c = cards[i];
+          g.bindTexture(g.TEXTURE_2D, c.tex);
+          g.uniform4f(u.u_rect, b.x, top, b.w, b.h);
+          g.uniform2f(u.u_image_size, c.w, c.h);
+          g.uniform1f(u.u_hover, reduced ? 0 : c.hover);
+          g.uniform1f(u.u_grow, Math.max(0, c.grow));
+          g.uniform1f(u.u_radius, Math.min(16, b.w * 0.03));
+          g.drawArrays(g.TRIANGLES, 0, count);
+        });
+      }
+      if (moving) frame = requestAnimationFrame(tick);
+      else running = false;
+    };
+    wake();
+    return () => {
+      live = false;
+      loading.forEach((img) => (img.onload = null));
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      ro.disconnect();
+      removeEventListener("scroll", wake);
+      removeEventListener("resize", measure);
+      offs.forEach((off) => off());
+      cards.forEach((c) => g.deleteTexture(c.tex));
+      g.deleteBuffer(buffer);
+      g.deleteProgram(program);
+      shaders.forEach((s) => g.deleteShader(s));
+      slots.forEach((el) => el.querySelector("img")?.style.removeProperty("opacity"));
+    };
+  }, [items]);
+
+  return (
+    <div className={`relative ${className}`}>
+      <canvas ref={canvas} aria-hidden="true" className={`pointer-events-none fixed inset-0 z-0 size-full ${gl ? "" : "hidden"}`} />
+      <ul ref={list} className="relative z-10 grid grid-cols-1 gap-x-[clamp(0.75rem,1.6vw,1.5rem)] gap-y-[clamp(2.5rem,7vw,6rem)] sm:grid-cols-2">
+        {items.map((it, i) => {
+          const body = (
+            <>
+              <div data-picture className="relative w-full" style={{ aspectRatio: aspect }}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- any source; shown as is without WebGL */}
+                <img src={it.src} alt={it.alt} loading="lazy" decoding="async" className="absolute inset-0 size-full rounded-[16px] object-cover transition-opacity duration-300" />
+              </div>
+              <p className="relative mt-4 text-[clamp(1.25rem,2vw,1.75rem)] leading-tight font-medium tracking-[-0.02em]">
+                {/* The arrow slides in before the title on hover and pushes it across. */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  className="absolute top-1/2 left-0 h-[0.8em] w-[0.8em] -translate-x-2 -translate-y-1/2 opacity-0 transition-[opacity,translate] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                >
+                  <path d="M2 10h15M11 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                </svg>
+                <span className="inline-block transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[1.15em] group-focus-visible:translate-x-[1.15em]">
+                  <Roll text={it.title} shown={settled} />
+                </span>
+              </p>
+              {it.meta && (
+                <p className="mt-1.5 text-[14px] leading-5 opacity-70">
+                  <Scramble text={it.meta} shown={settled} />
+                </p>
+              )}
+            </>
+          );
+          return (
+            <li key={it.src + i}>
+              {it.href ? (
+                <a data-card href={it.href} className="group block rounded-[16px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
+                  {body}
+                </a>
+              ) : (
+                <div data-card className="group">
+                  {body}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export default WarpGrid;
+
+
+demo.tsx
+"use client";
+
+import type { ReactNode } from "react";
+
+import { WarpGrid } from "@/components/ui/warp-grid";
+
+const settings = {
+  warp: 1
+};
+
+const aerials = [
+  {
+    "name": "aerial-road",
+    "title": "Switchback",
+    "alt": "A road winding over terraced hills",
+    "caption": "From above",
+    "width": 2000,
+    "height": 1500,
+    "src": "https://cdn.21st.dev/assets/mirror/ad/ad6434253b116508a85aa249f9ab36c7a83d4cd5661b6a60d180040eecacfc9e.webp"
+  },
+  {
+    "name": "aerial-river",
+    "title": "Braid",
+    "alt": "A braided river crossing a dark plain",
+    "caption": "From above",
+    "width": 2000,
+    "height": 1500,
+    "src": "https://cdn.21st.dev/assets/mirror/58/58f16a78ec137cbc89acf80d0a5b64edf50cdb6cf9c673c8271cbf0e9b6fedbd.webp"
+  },
+  {
+    "name": "aerial-shore",
+    "title": "Salt",
+    "alt": "A green lagoon meeting white salt flats",
+    "caption": "From above",
+    "width": 2000,
+    "height": 1332,
+    "src": "https://cdn.21st.dev/assets/mirror/81/819f5295acaec02877fdcdfab4b75b0751d76189ce2eef7f37c63b34a85acae5.webp"
+  },
+  {
+    "name": "aerial-fields",
+    "title": "Plots",
+    "alt": "Rectangular fields in green and rust",
+    "caption": "From above",
+    "width": 2000,
+    "height": 1513,
+    "src": "https://cdn.21st.dev/assets/mirror/88/88e1c9fd4d1795549fe4673077bfbcd536630617d7e0126df6e9f519627904f7.webp"
+  },
+  {
+    "name": "aerial-canyon",
+    "title": "Canyon",
+    "alt": "Red rock ribbons from above",
+    "caption": "From above",
+    "width": 2000,
+    "height": 1330,
+    "src": "https://cdn.21st.dev/assets/mirror/0d/0d6be660da5ab05e5b26ae21cc2a8854a8d54d1b58b75b0cdf4bf8a8f6344ad1.webp"
+  },
+  {
+    "name": "aerial-coast",
+    "title": "Mouth",
+    "alt": "A teal river mouth beside a pine forest",
+    "caption": "From above",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/8f/8fcc38ea79a6b37e696e720113bb8cbfd1460792901b78badaf86b0987b98426.webp"
+  },
+  {
+    "name": "aerial-forest",
+    "title": "Through",
+    "alt": "A road and river through a dark forest",
+    "caption": "From above",
+    "width": 2000,
+    "height": 1123,
+    "src": "https://cdn.21st.dev/assets/mirror/30/306b25a46d9f70e49fdd3b2fe01c4da27e6902d66f7752b7a0f3847b16c6ba47.webp"
+  },
+  {
+    "name": "aerial-lake",
+    "title": "Island",
+    "alt": "A wooded island in a blue lake",
+    "caption": "From above",
+    "width": 2000,
+    "height": 1499,
+    "src": "https://cdn.21st.dev/assets/mirror/14/144cbb087b322ad16b2d0f1912d434e842ea7f8139ffee688666aca5511dcf86.webp"
+  }
+];
+
+const bright = [
+  {
+    "name": "orange-sunglasses",
+    "title": "Citrus",
+    "alt": "A person in red sunglasses and a green jacket against orange",
+    "caption": "Editorial, spring issue",
+    "width": 1440,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/3b/3bb078492f3e6b7b2e411adcb66efb67de1d868a71023567df7e49770caf2759.webp"
+  },
+  {
+    "name": "green-dancer",
+    "title": "Green Room",
+    "alt": "A blurred dancer in white against a green backdrop",
+    "caption": "Motion study",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/96/96534974eb49bb0e5a352f251a69da6a4b11a6c691eaa20df96e8c21b665e569.webp"
+  },
+  {
+    "name": "pink-blazer",
+    "title": "Pink Hour",
+    "alt": "A person in a pink blazer against pink",
+    "caption": "Editorial, colour stories",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/3c/3cbe946fb0d67e3ea99ee0c861b1f9a4257f181200234bd461298577e3902b20.webp"
+  },
+  {
+    "name": "yellow-walk",
+    "title": "Procession",
+    "alt": "A figure in a yellow robe walking, caught in a multiple exposure against orange",
+    "caption": "Motion study",
+    "width": 1440,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/0a/0aabcb5a22e5bc67dcb561d7b544bd52d518d3040b2f6a45e348d2c77b7e92a0.webp"
+  },
+  {
+    "name": "red-sky",
+    "title": "High Noon",
+    "alt": "A person in a red outfit against a clear blue sky",
+    "caption": "Editorial, summer issue",
+    "width": 1800,
+    "height": 1221,
+    "src": "https://cdn.21st.dev/assets/mirror/88/8817490ab1af62dc8becfbc2c122b30c678b995f1e1e6fc1011538899d2f64bf.webp"
+  },
+  {
+    "name": "spinning-dress",
+    "title": "Turn",
+    "alt": "A dancer spinning in a swirling, colourful dress",
+    "caption": "Motion study",
+    "width": 1400,
+    "height": 1337,
+    "src": "https://cdn.21st.dev/assets/mirror/76/760a67b082183370900b6f059af09fa02a70e18893162ab7003fafddb6a6b968.webp"
+  },
+  {
+    "name": "magenta-hands",
+    "title": "Peekaboo",
+    "alt": "A person peering through yellow-painted fingers against magenta",
+    "caption": "Editorial, colour stories",
+    "width": 1195,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/5e/5eea8fe53aa88dd9aba2e1cbcce10d5cb3b74462d4bc28d75f714c265cafbabf.webp"
+  },
+  {
+    "name": "orange-dancers",
+    "title": "Heat",
+    "alt": "Blurred dancers moving through orange light",
+    "caption": "Motion study",
+    "width": 1800,
+    "height": 1169,
+    "src": "https://cdn.21st.dev/assets/mirror/56/568de028f92375c3a70e1ec1a3755c218f95e2a7813d5bd5580195da66bebea6.webp"
+  },
+  {
+    "name": "yellow-jacket",
+    "title": "Yellow",
+    "alt": "A person in a yellow and black jacket in a yellow room",
+    "caption": "Editorial, menswear",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/3e/3e9a39eb7c2d9ec200ae5c009a2556580e4447f25212ee08985792e6626ecb59.webp"
+  },
+  {
+    "name": "stage-dancers",
+    "title": "Encore",
+    "alt": "Dancers on a dark stage dissolving into trails of pink and blue light",
+    "caption": "Motion study",
+    "width": 1800,
+    "height": 1376,
+    "src": "https://cdn.21st.dev/assets/mirror/a4/a46338d079106c75d677588e79e0c89dd6ed83bb1cef4e891d7d0f90eba522f6.webp"
+  },
+  {
+    "name": "green-dress",
+    "title": "Orchard",
+    "alt": "A person in a green dress holding an apple",
+    "caption": "Editorial, autumn issue",
+    "width": 1350,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/da/da1c0eb311d45b394f85d1629b83535cacb1386044c497a9bc24d83544b7fadb.webp"
+  },
+  {
+    "name": "violet-blur",
+    "title": "Afterglow",
+    "alt": "A blurred figure in violet and orange light",
+    "caption": "Motion study",
+    "width": 1800,
+    "height": 1199,
+    "src": "https://cdn.21st.dev/assets/mirror/a6/a692ef8f461284b6a292a85bb4c5c284d3cbb7cab8134417e9aeb3f31abf4cee.webp"
+  },
+  {
+    "name": "pink-pair",
+    "title": "Two of Us",
+    "alt": "Two people in pink sleeves, side by side",
+    "caption": "Editorial, colour stories",
+    "width": 1350,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/fc/fc2d20e32a94b933a2ebfb333fbbf1ceddc0a12a59403244dfdf0c1789f385de.webp"
+  },
+  {
+    "name": "neon-crowd",
+    "title": "Night Market",
+    "alt": "A crowd blurred into streaks under neon lights",
+    "caption": "Motion study",
+    "width": 1800,
+    "height": 1199,
+    "src": "https://cdn.21st.dev/assets/mirror/f7/f7855a5859c4f254cec2a6a8ce3313196276bd1996b50cdb011c137abc5e6774.webp"
+  },
+  {
+    "name": "red-suit",
+    "title": "Red Line",
+    "alt": "A person in a red suit against a dark backdrop",
+    "caption": "Editorial, tailoring",
+    "width": 1201,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/a9/a9a19a4c073cd0d7098c51866a2a1e0f4caf67c042c38c4f47101b2d9e215568.webp"
+  },
+  {
+    "name": "beach-blur",
+    "title": "Tide",
+    "alt": "A blurred figure in a bright swimsuit on a beach",
+    "caption": "Motion study",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/b2/b2ac414c4abb2616d3e6aa5648bfd128dd69032ba412259a0ec170b792f7187f.webp"
+  },
+  {
+    "name": "yellow-blossom",
+    "title": "Bloom",
+    "alt": "A close portrait framed by yellow blossom",
+    "caption": "Editorial, beauty",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/56/5617db928d7b8ef766d82c958d9125b5b4528f7bbd01876b44c12e7a36881f72.webp"
+  },
+  {
+    "name": "hair-flip",
+    "title": "Flip",
+    "alt": "A person tossing their hair, in sunglasses and a pink top",
+    "caption": "Editorial, summer issue",
+    "width": 1800,
+    "height": 1199,
+    "src": "https://cdn.21st.dev/assets/mirror/01/01896b2343d03e64c0525b155db049eb63dbba24bafb214b6dee6252b5965086.webp"
+  },
+  {
+    "name": "blue-suit",
+    "title": "Blue Note",
+    "alt": "A person in a blue suit sitting on white sheets against teal",
+    "caption": "Editorial, tailoring",
+    "width": 1200,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/b2/b20736eb1c9511339d0a6dd78b1688b28479e964e741044a08c3dfa5aa7a7cb9.webp"
+  },
+  {
+    "name": "orange-chair",
+    "title": "Sit Still",
+    "alt": "A person sitting on a wooden chair against orange",
+    "caption": "Editorial, menswear",
+    "width": 1201,
+    "height": 1800,
+    "src": "https://cdn.21st.dev/assets/mirror/57/5790842cde5e70321f83073b8ef3e199e7024456bbe26308f241794c8360b10c.webp"
+  }
+];
+
+const cinematic = [
+  {
+    "name": "neon-portrait",
+    "title": "Neon",
+    "alt": "A woman lit red against teal neon",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1556,
+    "src": "https://cdn.21st.dev/assets/mirror/d9/d9e1b344686856488942cfc690391d1573ce3d4f325909133da66ccecd5f6725.webp"
+  },
+  {
+    "name": "dark-portrait",
+    "title": "Quiet",
+    "alt": "A woman in shadow against black",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1314,
+    "src": "https://cdn.21st.dev/assets/mirror/7f/7fd34e327c7b0b94276c5af95852a76769c5563dadacee812c8b15a3b194ebff.webp"
+  },
+  {
+    "name": "night-bus",
+    "title": "Night Bus",
+    "alt": "Passengers behind a fogged red bus window at night",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/f4/f487417bbff2566ed13e53b39c1d4a811eb02a61b37fda8a0ea1f4c145525076.webp"
+  },
+  {
+    "name": "night-street",
+    "title": "Walk Home",
+    "alt": "A lone figure walking down a snowy street at night",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1335,
+    "src": "https://cdn.21st.dev/assets/mirror/7f/7f2ca8dc68e47405edd5a0376547da48071e3af24a99a35ba7c5056604a2bdc8.webp"
+  },
+  {
+    "name": "blonde-portrait",
+    "title": "Corridor",
+    "alt": "A woman in a black collar in a pale corridor",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/b3/b377f3fe39cac6b389b57e7cef401f29e29489a1e00aa575f7f9e17c600a603e.webp"
+  },
+  {
+    "name": "red-blue-portrait",
+    "title": "Signal",
+    "alt": "A man in glasses lit red and blue",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/57/57d07c05d95ac65fd05abeba9bbe70e06c24ace606b464d6f5bc92113f4475bf.webp"
+  },
+  {
+    "name": "bus-portrait",
+    "title": "Last Stop",
+    "alt": "A woman in amber light on an empty bus",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1125,
+    "src": "https://cdn.21st.dev/assets/mirror/d3/d394221393cc0d932f49661ddb29d710d163f6aa3641da31f68577d7a5f00ecb.webp"
+  },
+  {
+    "name": "studio-chair",
+    "title": "Studio",
+    "alt": "A seated figure among easels in a dark studio",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1323,
+    "src": "https://cdn.21st.dev/assets/mirror/c8/c8092060a661e6deb599686264cfddc701ce3ade20af1a1862d82b9af55ea0e7.webp"
+  },
+  {
+    "name": "garage-portrait",
+    "title": "Level Two",
+    "alt": "A woman under strip lights in a car park",
+    "caption": "Night portrait",
+    "width": 2000,
+    "height": 1125,
+    "src": "https://cdn.21st.dev/assets/mirror/1e/1e9375b2c5313f59e7f8af965339526d2e5442b6c3fb1c0ad329a6dd6e25a6fe.webp"
+  }
+];
+
+const concrete = [
+  {
+    "name": "concrete-theatre",
+    "title": "Terraces",
+    "alt": "A brutalist theatre of stacked concrete blocks against a pale sky",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1229,
+    "src": "https://cdn.21st.dev/assets/mirror/ca/cafbf2dc35685728a8e4232f5fd637f51066802e1cdbf361d6200831a9688aeb.webp"
+  },
+  {
+    "name": "concrete-overhang",
+    "title": "Overhang",
+    "alt": "A cantilevered concrete balcony seen from below",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/96/9603ffee787aed7ba13413bf9c69a4bb9092c9f035190e8d228e999c22a23d55.webp"
+  },
+  {
+    "name": "concrete-curve",
+    "title": "Curve",
+    "alt": "A sweeping curved concrete stair in shadow",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/5d/5d7745d759fcb8546b2f1bdf1b38afa69d7fea2f525e0b3c3e6bdea933f562d9.webp"
+  },
+  {
+    "name": "concrete-spiral",
+    "title": "Spiral",
+    "alt": "A spiral of concrete stairs against white walls",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/99/9914f7877fade5ecef0a6b5233a0f58eb63c949abcde0cb86f72927e2c4ea01d.webp"
+  },
+  {
+    "name": "concrete-ramp",
+    "title": "Ramp",
+    "alt": "A concrete ramp cutting across a board-marked wall",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1313,
+    "src": "https://cdn.21st.dev/assets/mirror/b1/b1725437c841febc755a16f1b0b2f00bf43c96b53fb5006641f858ba806a934a.webp"
+  },
+  {
+    "name": "concrete-fins",
+    "title": "Fins",
+    "alt": "Concrete fins casting long shadows",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1331,
+    "src": "https://cdn.21st.dev/assets/mirror/23/23861285adb9c4b4864aa44208dc5abbc19b336fb227e50ab04fbc573469d3ca.webp"
+  },
+  {
+    "name": "concrete-cylinder",
+    "title": "Cylinder",
+    "alt": "A concrete cylinder against a shadowed wall",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/73/732fe8fc5d89e1e87e407318fc7038fd2b3d4bccf903ed0019a64d21c617ca2b.webp"
+  },
+  {
+    "name": "concrete-rings",
+    "title": "Rings",
+    "alt": "Rounded concrete balconies stacked in rings",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/46/46064c944e0e5b43e6d88e88204a5bab10c3a873a45c89dd35a2386d162db859.webp"
+  },
+  {
+    "name": "concrete-grid",
+    "title": "Frames",
+    "alt": "A grid of deep concrete window frames",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1326,
+    "src": "https://cdn.21st.dev/assets/mirror/95/95675daf12ec2eb54eb57af60b4c0b4e1f16ff595fe97ed08d81ed780ff8ffd5.webp"
+  },
+  {
+    "name": "concrete-arc",
+    "title": "Arc",
+    "alt": "A concrete arc over a pierced wall",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/8d/8db18cd76932c407a085c2899bcc8d1991f6c349373d675a451a87cfb67337b2.webp"
+  },
+  {
+    "name": "concrete-columns",
+    "title": "Columns",
+    "alt": "Tall concrete columns stepping into a grey sky",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1311,
+    "src": "https://cdn.21st.dev/assets/mirror/da/da437ce1980a8638c381f65cedda6d5328fccbacc06e5ac448bbee37eb862d3a.webp"
+  },
+  {
+    "name": "concrete-sail",
+    "title": "Sail",
+    "alt": "A curved concrete roof against a teal sky",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/e4/e4a750f63692c6be85e86fa75b9a9b80d00e272e9152ccfc0237fa38b5054dd7.webp"
+  },
+  {
+    "name": "concrete-court",
+    "title": "Court",
+    "alt": "A concrete courtyard with framed openings",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1619,
+    "src": "https://cdn.21st.dev/assets/mirror/e9/e9fa3f935a4d905fde94f945f9a76c6f1533fd3779647bc775cc315f187e819a.webp"
+  },
+  {
+    "name": "concrete-canopy",
+    "title": "Canopy",
+    "alt": "A concrete canopy framing a dark tower",
+    "caption": "Concrete study",
+    "width": 2000,
+    "height": 1580,
+    "src": "https://cdn.21st.dev/assets/mirror/50/5029be03069ca5774b6af8ef9cbdcf753b3d87fe3176e79ffd39c9794bd440fa.webp"
+  }
+];
+
+const dusk = [
+  {
+    "name": "dusk-ruin",
+    "title": "Violet House",
+    "alt": "A modernist house against a violet dusk sky",
+    "caption": "Evening, after the light",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/8a/8ac3480668db4c7a746f5294679ffbb20f71b20b6cfe517ae4d1716d4c47fdbd.webp"
+  },
+  {
+    "name": "dusk-facade",
+    "title": "Coral Block",
+    "alt": "A coral apartment facade against a teal night sky",
+    "caption": "Evening, after the light",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/3a/3a6549abe4ae78d4bc8197c44b185784d1e8d9b5a6684e54fce5a5a4d79ae81e.webp"
+  },
+  {
+    "name": "dusk-lake",
+    "title": "Lake Row",
+    "alt": "Houses lining a calm lake at dusk",
+    "caption": "Evening, after the light",
+    "width": 2000,
+    "height": 1125,
+    "src": "https://cdn.21st.dev/assets/mirror/9d/9d761d9e9c00707d538a4aa3ec7c2c8cc3c3a09089921a35e5cbb4a7060050bd.webp"
+  },
+  {
+    "name": "dusk-haze",
+    "title": "Amber Haze",
+    "alt": "Towers with glowing windows in evening haze",
+    "caption": "Evening, after the light",
+    "width": 2000,
+    "height": 1333,
+    "src": "https://cdn.21st.dev/assets/mirror/d2/d29114e12ba5b118955439a2644bd0551011ee4a4a2b29a1ccb560bc29a7c2e1.webp"
+  },
+  {
+    "name": "dusk-skyline",
+    "title": "Skyline",
+    "alt": "A city skyline under a dramatic sunset sky",
+    "caption": "Evening, after the light",
+    "width": 2000,
+    "height": 1485,
+    "src": "https://cdn.21st.dev/assets/mirror/a9/a9167fed74af9e8dc02089d00adad27e40088a4db42cc523acba57ed303c692d.webp"
+  },
+  {
+    "name": "dusk-mountain",
+    "title": "Ridge",
+    "alt": "Apartment blocks at dusk before a mountain range",
+    "caption": "Evening, after the light",
+    "width": 2000,
+    "height": 998,
+    "src": "https://cdn.21st.dev/assets/mirror/18/1826d39940e35fe5ed71bde2d97dfaaf1de0021358766201032725fe4a22f367.webp"
+  },
+  {
+    "name": "dusk-towers",
+    "title": "Twin Towers",
+    "alt": "Two residential towers against a deep blue sky",
+    "caption": "Evening, after the light",
+    "width": 2000,
+    "height": 1500,
+    "src": "https://cdn.21st.dev/assets/mirror/b8/b83c5ec03ce978c17bd2d750f0da86e36aece16fb805e8ba358f5923237d1e06.webp"
+  }
+];
+
+/** A gentle entrance: rises and fades in, a beat after `delay` seconds. */
+function Rise({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  return (
+    <div className={className} style={{ animation: `rh-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s both` }}>
+      <style>{`@keyframes rh-rise { from { opacity: 0; transform: translateY(28px); } } @media (prefers-reduced-motion: reduce) { @keyframes rh-rise { from { opacity: 0; } } }`}</style>
+      {children}
+    </div>
+  );
+}
+
+// Landscape pictures that hold a wide crop, paired so each row mixes colour and subject.
+const picks: [string, string][] = [
+  ["neon-portrait", "Campaign, art direction"],
+  ["stage-dancers", "Film, motion"],
+  ["concrete-sail", "Identity, web"],
+  ["aerial-shore", "Installation, 3D"],
+  ["red-sky", "Editorial, photography"],
+  ["night-bus", "Film, sound"],
+  ["violet-blur", "Campaign, web"],
+  ["dusk-facade", "Identity, print"],
+  ["aerial-fields", "Web, 3D"],
+  ["neon-crowd", "Film, motion"],
+  ["orange-dancers", "Campaign, film"],
+  ["red-blue-portrait", "Editorial, web"],
+];
+const library = [...bright, ...cinematic, ...concrete, ...aerials, ...dusk];
+
+function DemoContent(props: Partial<typeof settings> = {}) {
+  const v = { ...settings, ...props };
+  const items = picks.map(([name, meta]) => {
+    const p = library.find((x) => x.name === name)!;
+    return { src: p.src, alt: p.alt, title: p.title, meta, href: "#" };
+  });
+  return (
+    <main className="min-h-svh bg-[#eceef5] px-[4vw] pb-[16vh] text-[#101018]">
+      {/* One giant word with the count at its shoulder and an arrow at its foot, pointing down into the work. */}
+      <header className="flex min-h-[50svh] items-end pt-[14vh] pb-[7vh]">
+        <Rise className="flex items-stretch gap-[0.12em] text-[clamp(4.5rem,17vw,16rem)] leading-[0.8] font-medium tracking-[-0.05em]">
+          {/* The tight line box would let the j hang into the grid; padding keeps its descender clear. */}
+          <h1 className="pb-[0.2em]">Projects</h1>
+          <div className="flex flex-col justify-between pt-[0.04em] pb-[1.05em] text-[0.2em] leading-none tracking-[-0.02em]">
+            <span>{items.length}</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="h-[0.9em] w-[0.9em]">
+              <path d="M4 4l12 12M16 6v10H6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+          </div>
+        </Rise>
+      </header>
+      <WarpGrid items={items} warp={Number(v.warp)} />
+      <footer className="mt-[18vh] flex flex-wrap items-end justify-between gap-6">
+        <p className="text-[clamp(2.25rem,6vw,5.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">That&apos;s the Lot.</p>
+        <a href="#" className="rounded-full bg-[#101018] px-6 py-3 text-[15px] font-medium text-white transition-[background-color,scale] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-[#2c2c3a] active:scale-[0.97]">
+          See All Projects
+        </a>
+      </footer>
+    </main>
+  );
+}
+
+/** The demo in its own colours, filling the frame. */
+export default function Demo(props: Partial<typeof settings> = {}) {
+  return (
+    <div className="min-h-svh w-full" style={{ background: "#eceef5" }}>
+      <DemoContent {...props} />
+    </div>
+  );
+}
+
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them

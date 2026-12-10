@@ -1,0 +1,5012 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   FONTS — Aeonik (self-hosted), lusion.co's grotesk.
+   Full family installed from the licensed uploads:
+   Thin 100 · Light 300 · Regular 400 · Medium 500 · Bold 700 · Black 900
+
+   TYPE SYSTEM (balanced, used sparingly — lusion discipline):
+   · 400 Regular — every display headline, giant statement, body copy.
+     The signature lusion look: regular weight, tight tracking, huge sizes.
+   · 500 Medium  — UI chrome only: nav, pills, buttons, small caps labels,
+     the wordmark, active states. Never for display text.
+   · 300 Light   — ghost/decorative numerals and oversized watermarks only.
+   · 700 Bold    — rare inline emphasis at small sizes.
+   · 100 Thin / 900 Black — declared for completeness, currently unused.
+   ============================================================ */
+@font-face {
+  font-family: Aeonik;
+  src: url("/fonts/Aeonik-Thin.woff2") format("woff2");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Aeonik;
+  src: url("/fonts/Aeonik-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Aeonik;
+  src: url("/fonts/Aeonik-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Aeonik;
+  src: url("/fonts/Aeonik-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Aeonik;
+  src: url("/fonts/Aeonik-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Aeonik;
+  src: url("/fonts/Aeonik-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================
+   DESIGN TOKENS — lifted 1:1 from the reference system
+   ============================================================ */
+:root {
+  --base-padding-x: max(5vw, 40px);
+  --base-padding-y: clamp(30px, 4vw, 50px);
+  /* The header band's shared geometry — the fixed nav's own font scale,
+     its pushed-up top padding (the breathing rule), and the exact height
+     of its tallest control (the 3.375em pill). The hero's role line rides
+     this exact axis so logo, statement and pills all share one horizontal
+     centerline — blended into the header's own geometry. */
+  --nav-font: clamp(0.75rem, 1.2vw + 0.45rem, 1.2rem);
+  --nav-top: clamp(12px, 1.5vw, 24px);
+  --nav-band-h: calc(var(--nav-font) * 3.375);
+  --header-size: clamp(1rem, 1vw, 2rem);
+  --grid-gap: 2vw;
+  --grid-space: calc((100% - 11 * 2vw) / 12);
+  --cross-size: clamp(0.875rem, 1vw, 2rem);
+
+  --color-black: #000;
+  --color-white: #fff;
+  --color-off-white: #f0f1fa;
+  --color-dark-white: #e4e6ef;
+  --color-grey-blue: #2b2e3a;
+  --color-blue: #1a2ffb;
+  --color-dark-blue: #071bdf;
+  --color-green: #c1ff00;
+  --color-purple: #8832f7;
+  --color-red: #ff4c41;
+  --header-color: #0016ec;
+  --global-border-radius: 20px;
+
+  /* DXPERIENCE canvas — full white: the DotField ink lattice lives on it */
+  --color-canvas: #ffffff;
+
+  /* The page-edge gradual blur wash — matches the canvas; the dark-zone
+     registry flips it with the body (see body.is-dark below). */
+  --dx-blur-tint: rgb(255 255 255 / 0.62);
+}
+
+@theme inline {
+  /* shadcn/ui bridge (site is a permanent light white canvas) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Aeonik", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-plexmono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* DXPERIENCE design tokens — the reference palette on a white canvas */
+  --color-dx-bg: #ffffff;
+  /* Every panel fill is pure white — the dotted canvas and the hairline
+     borders carry the structure (the gray wash is gone). */
+  --color-dx-surface: #ffffff;
+  --color-dx-raised: #ffffff;
+  --color-dx-void: #0b0b12;
+  --color-dx-fg: #0a0a0c;
+  --color-dx-dim: #3a3c4a;
+  --color-dx-mute: #74778d;
+  --color-dx-accent: #1a2ffb;
+  --color-dx-blue: #1a2ffb;
+  --color-dx-ink: #0a0a0c;
+  --color-dx-greyblue: #2b2e3a;
+  --color-dx-pill: #ffffff;
+  --color-dx-line: rgb(10 10 12 / 0.13);
+  --color-dx-line-strong: rgb(10 10 12 / 0.32);
+  --color-dx-red: #ff4c41;
+  --color-dx-green: #c1ff00;
+
+  --font-display: "Aeonik", Helvetica, Arial, sans-serif;
+  --font-body: "Aeonik", Helvetica, Arial, sans-serif;
+  --font-tech: var(--font-plexmono);
+
+  /* The deal curve — the site-wide motion signature (rise + settle). Every
+     entry, reveal and hover shares the card-deal's easing language. */
+  --ease-dx: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ============================================================
+     PAPER MOTION CURVES — exact linear() samplings of the codrops-paper
+     easing vocabulary (the domgl ease table + the text-reveal expo).
+     These drive every paper reveal transition.
+     ============================================================ */
+  /* expo: 1 - 2^(-10t) — the gl-text line/word rise */
+  --paper-expo: linear(
+    0.0000, 0.0313 0.1948, 0.0625 0.3516, 0.0938 0.4779, 0.1250 0.5796,
+    0.1563 0.6614, 0.1875 0.7274, 0.2188 0.7805, 0.2500 0.8232,
+    0.2813 0.8577, 0.3125 0.8854, 0.3438 0.9077, 0.3750 0.9257,
+    0.4063 0.9401, 0.4375 0.9518, 0.4688 0.9612, 0.5000 0.9688,
+    0.5313 0.9748, 0.5625 0.9797, 0.5938 0.9837, 0.6250 0.9869,
+    0.6563 0.9894, 0.6875 0.9915, 0.7188 0.9931, 0.7500 0.9945,
+    0.7813 0.9956, 0.8125 0.9964, 0.8438 0.9971, 0.8750 0.9977,
+    0.9063 0.9981, 0.9375 0.9985, 0.9688 0.9988, 1.0000 1.0000
+  );
+  /* power2Out — the gl-media alpha fade */
+  --paper-out1: linear(
+    0.0000, 0.0625 0.1211, 0.1250 0.2344, 0.1875 0.3398, 0.2500 0.4375,
+    0.3125 0.5273, 0.3750 0.6094, 0.4375 0.6836, 0.5000 0.7500,
+    0.5625 0.8086, 0.6250 0.8594, 0.6875 0.9023, 0.7500 0.9375,
+    0.8125 0.9648, 0.8750 0.9844, 0.9375 0.9961, 1.0000 1.0000
+  );
+  /* power3Out — the testimonial line rise */
+  --paper-out2: linear(
+    0.0000, 0.0625 0.1760, 0.1250 0.3301, 0.1875 0.4636, 0.2500 0.5781,
+    0.3125 0.6750, 0.3750 0.7559, 0.4375 0.8220, 0.5000 0.8750,
+    0.5625 0.9163, 0.6250 0.9473, 0.6875 0.9695, 0.7500 0.9844,
+    0.8125 0.9934, 0.8750 0.9980, 0.9375 0.9998, 1.0000 1.0000
+  );
+  /* power4Out — the glyph reveal */
+  --paper-out3: linear(
+    0.0000, 0.0625 0.2275, 0.1250 0.4138, 0.1875 0.5642, 0.2500 0.6836,
+    0.3125 0.7766, 0.3750 0.8474, 0.4375 0.8999, 0.5000 0.9375,
+    0.5625 0.9634, 0.6250 0.9802, 0.6875 0.9905, 0.7500 0.9961,
+    0.8125 0.9988, 0.8750 0.9998, 0.9375 1.0000, 1.0000 1.0000
+  );
+  /* The codrops-paper snappy curve (scrollTo + sweeps) */
+  --paper-snappy: linear(
+    0, 0.0191 0.0417, 0.062 0.0833, 0.1566 0.125, 0.3378 0.1667,
+    0.5335 0.2083, 0.6892 0.25, 0.8 0.2917, 0.8686 0.3333, 0.912 0.375,
+    0.9469 0.4167, 0.964 0.4583, 0.9741 0.5, 0.981 0.5417, 0.9859 0.5833,
+    0.9896 0.625, 0.9923 0.6667, 0.9946 0.7083, 0.9961 0.75, 0.9976 0.7917,
+    0.9984 0.8333, 0.9991 0.875, 0.9996 0.9167, 0.9998 0.9583, 1 1
+  );
+}
+
+/* shadcn surface tokens forced light — permanent white canvas */
+:root {
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: #0a0a0c;
+  --card: #ffffff;
+  --card-foreground: #0a0a0c;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0c;
+  --primary: #0a0a0c;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f5fa;
+  --secondary-foreground: #0a0a0c;
+  --muted: #e3e5ef;
+  --muted-foreground: #74778d;
+  --accent: #dfe1ec;
+  --accent-foreground: #0a0a0c;
+  --destructive: #ff4c41;
+  --border: rgb(10 10 12 / 0.13);
+  --input: rgb(10 10 12 / 0.18);
+  --ring: #0a0a0c;
+  --chart-1: #0a0a0c;
+  --chart-2: #3a3c4a;
+  --chart-3: #82849a;
+  --chart-4: #1a2ffb;
+  --chart-5: #1a2ffb;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0a0a0c;
+  --sidebar-primary: #0a0a0c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f4f5fa;
+  --sidebar-accent-foreground: #0a0a0c;
+  --sidebar-border: rgb(10 10 12 / 0.13);
+  --sidebar-ring: #0a0a0c;
+}
+
+/* ============================================================
+   BASE — reference reset + body
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  font-size: 16px;
+  line-height: 1.15;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: initial; /* Lenis owns scrolling */
+  /* Non-static so framer-motion's useScroll({ target }) measures offsets
+     against the document correctly (it treats <html> as the scroll
+     container; a static position skews target offset math and warns). */
+  position: relative;
+}
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-black);
+  font-family: "Aeonik", Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.6s;
+  text-rendering: optimizeLegibility;
+}
+/* Scroll-driven dark mode — toggled by the goal tunnel section */
+body.is-dark {
+  background: #0b0b12;
+  color: var(--color-white);
+  --dx-blur-tint: rgb(11 11 18 / 0.62);
+}
+/* The page-edge white blur is a LIGHT-canvas device — over a dark zone
+   (the agentic tunnel) the white wash reads as fog smeared over the
+   chrome, so it melts away entirely for as long as the body holds dark
+   and melts back on the return to the white canvas. !important — the
+   component's own autoHide writes inline opacity, which would otherwise
+   win over the cascade. */
+body.is-dark .gradual-blur {
+  opacity: 0 !important;
+  transition: opacity 0.55s ease !important;
+}
+/* The melt back — the moment the body leaves the dark zone the same
+   transition carries the blur's return, so the wash fades in rather
+   than snapping. */
+body:not(.is-dark) .gradual-blur {
+  transition: opacity 0.55s ease;
+}
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+::selection {
+  background: var(--color-blue);
+  color: #fff;
+}
+:focus-visible {
+  outline: 2px solid #0a0a0c;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+/* Slim, on-brand scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #ffffff;
+}
+::-webkit-scrollbar-thumb {
+  background: #c3c6d8;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1a2ffb;
+}
+/* Custom cursor active (fine pointers, motion allowed) → hide native cursor */
+html.dx-cursor,
+html.dx-cursor body,
+html.dx-cursor a,
+html.dx-cursor button,
+html.dx-cursor [role="button"],
+html.dx-cursor label,
+html.dx-cursor summary {
+  cursor: none !important;
+}
+/* Text zones (the model arena, inputs) — the custom cursor hides and the
+   NATIVE caret wins back: the same selector chain, one class deeper, so
+   hovering the arena reads as the terminal it is. */
+html.dx-cursor.dx-cursor--text,
+html.dx-cursor.dx-cursor--text body,
+html.dx-cursor.dx-cursor--text a,
+html.dx-cursor.dx-cursor--text button,
+html.dx-cursor.dx-cursor--text [role="button"],
+html.dx-cursor.dx-cursor--text label,
+html.dx-cursor.dx-cursor--text summary {
+  cursor: text !important;
+}
+
+.u-caps {
+}
+.u-mono {
+  font-family: var(--font-plexmono), monospace;
+}
+
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ============================================================
+   HEADER — fixed bar, mix-blend logo, sound + pills
+   ============================================================ */
+/* The menu veil — a registered, transitionable multiplier that folds the
+   pill chrome away while the staggered menu overlay owns the screen
+   (tablet + mobile). Registered as <number> so the fold/unfold itself
+   animates: opening the menu melts the frosted pill back to the plain
+   bar (logo + sound + menu floating on the white panel); closing it
+   morphs the pill back in on the same springy curve. */
+@property --nav-menu-veil {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+#site-header {
+  position: relative;
+  z-index: 60;
+}
+#header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* Pushed up — the header rides higher off the top edge so the band
+     breathes away from the hero image below it (the space between the
+     two is the anchor's own margin, see .home-hero-anchor). */
+  padding: var(--nav-top) var(--base-padding-x) var(--base-padding-y);
+  /* Reference header band: 19.2px base on desktop (the pills pin their own
+     absolute 16.8px type — every button on the site shares the exact
+     16.8px / 3.375em standard) scaling down under 1024px. */
+  font-size: var(--nav-font);
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* ---- The nav's boot entrance ---------------------------------------------
+   Part of the page's staggered reveal: after the transition curtain
+   lifts, the logo lands FIRST, then the sound toggle and the two pills
+   cascade in behind it — each on its own beat, one element at a time.
+   The keyframes sit paused until #site-header carries data-go (the
+   pageGate opening — see Nav), so nothing is ever seen statically
+   before its beat, and the sequence never replays on later route swaps
+   (the attribute latches). */
+#header-logo,
+#header-right-sound-btn,
+#header-right-talk-btn,
+#header-right-menu-btn {
+  animation: dx-nav-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-play-state: paused;
+}
+#header-logo {
+  animation-delay: 0s;
+}
+#header-right-sound-btn {
+  animation-delay: 0.08s;
+}
+#header-right-talk-btn {
+  animation-delay: 0.2s;
+}
+#header-right-menu-btn {
+  animation-delay: 0.32s;
+}
+#site-header[data-go] #header-logo,
+#site-header[data-go] #header-right-sound-btn,
+#site-header[data-go] #header-right-talk-btn,
+#site-header[data-go] #header-right-menu-btn {
+  animation-play-state: running;
+}
+@keyframes dx-nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #header-logo,
+  #header-right-sound-btn,
+  #header-right-talk-btn,
+  #header-right-menu-btn {
+    animation: none;
+  }
+}
+
+#header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  /* --nav-stick-vis — the live stick value multiplied by the menu veil:
+     1 in normal browsing (the spring's own value drives everything),
+     folding to 0 while the menu overlay is open on tablet + mobile so
+     the pill chrome (frost, border, width shrink, lift) melts away and
+     only the logo + sound + menu buttons float on the white panel. The
+     veil is a registered custom property, so the fold animates both
+     ways — the pill morphs back in as the overlay animates out. */
+  --nav-stick-vis: calc(var(--nav-stick, 0) * var(--nav-menu-veil, 1));
+  transition: --nav-menu-veil 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  /* The codrops-paper nav stick, re-choreographed: --nav-stick (0..1,
+     spring-driven by the Nav component) morphs the bar into its floating
+     pill — and rides a sine arc on the way, so the resting bar LIFTS AWAY
+     off the top and the pill DROPS BACK IN from above (the "morph in
+     from the top" beat). Every property rides the same UNDERDAMPED
+     spring, so the whole bar morphs as one elastic body and settles
+     with a bounce; --nav-squash (the spring's live velocity, ≤5%) adds
+     the jelly squash-stretch while it's mid-flight. */
+  width: calc(100% + var(--nav-stick-vis) * (min(100%, 78rem) - 100%));
+  margin-inline: auto;
+  /* sin(stick × 180°) arcs 0 → 1 → 0 across the morph: the bar leaves
+     upward mid-transition and re-enters as the pill. −135% of its own
+     height clears it fully past the top edge. (Browsers without CSS
+     trig simply skip the drop — the width/radius morph still plays.) */
+  translate: 0 calc(sin(var(--nav-stick-vis) * 180deg) * -135%);
+  /* The jelly channel — squash the height, stretch the width a touch,
+     proportional to how fast the morph is moving. Composes with the
+     translate above (independent transform properties). */
+  scale: calc(1 + var(--nav-squash, 0) * 0.6) calc(1 - var(--nav-squash, 0));
+  padding-block: calc(var(--nav-stick-vis) * 0.55em);
+  padding-inline: calc(var(--nav-stick-vis) * 1.1em);
+  /* Frosted glass — translucent enough that everything behind reads as
+     blurred color, with the blur + saturation doing the frosting.
+     (No explicit -webkit- twin: the CSS pipeline dedupes the pair and
+     would drop the standard property — it adds the prefix itself.) */
+  background: color-mix(
+    in srgb,
+    var(--color-dx-raised) calc(var(--nav-stick-vis) * 88%),
+    transparent
+  );
+  border: 1px solid
+    color-mix(in srgb, var(--color-dx-line) calc(var(--nav-stick-vis) * 100%), transparent);
+  border-radius: calc(var(--nav-stick-vis) * 6.25em);
+  backdrop-filter: blur(calc(var(--nav-stick-vis) * 15px))
+    saturate(calc(1 + var(--nav-stick-vis) * 0.55));
+  box-shadow: 0
+      calc(var(--nav-stick-vis) * 12px)
+      calc(var(--nav-stick-vis) * 36px)
+      rgb(10 10 12 / calc(var(--nav-stick-vis) * 0.14));
+}
+/* Over the body's dark zones (the tunnel, the Let's-Talk chamber) the
+   frosted pill frosts DARK — the glass always fits the background
+   behind it, so the header reads seamless on every section. */
+body.is-dark #header-container {
+  background: color-mix(
+    in srgb,
+    #101018 calc(var(--nav-stick, 0) * 82%),
+    transparent
+  );
+  border-color: color-mix(
+    in srgb,
+    rgb(255 255 255 / 0.16) calc(var(--nav-stick, 0) * 100%),
+    transparent
+  );
+  box-shadow: 0
+      calc(var(--nav-stick, 0) * 12px)
+      calc(var(--nav-stick, 0) * 36px)
+      rgb(0 0 0 / calc(var(--nav-stick, 0) * 0.4));
+}
+#header-logo {
+  display: block;
+  pointer-events: auto;
+  /* Reference mark, scaled to read smaller and neater: a touch larger
+     on desktop (the wordmark breathes at full width), a touch tighter
+     on tablet + mobile where the pill chrome sits close. Shrinks with
+     the stick spring — the pill state carries a smaller lockup (both
+     the wordmark and the D mark ride the same font-size). Rides the
+     veiled stick so the lockup returns to full size on the open menu
+     overlay (tablet + mobile). */
+  font-size: calc(
+    clamp(1.12rem, 1.68vw, 1.78rem) * (1 - var(--nav-stick-vis, 0) * 0.3)
+  );
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #0a0a0c;
+  transition:
+    opacity 0.3s,
+    color 0.4s;
+}
+/* The pixel-D brandmark — full black on the light canvas, flips with the
+   header color over dark zones. */
+.dx-logo-mark {
+  display: block;
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+.dx-logo-word {
+  font-size: 1em;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* Tablet + mobile — the lockup scales down a step so it sits neat and
+   small beside the pill buttons (never cramped, never too small — the
+   stick-shrink still applies on top of this). */
+@media (max-width: 1023px) {
+  #header-logo {
+    font-size: calc(
+      clamp(1.12rem, 2.7vw, 1.45rem) * (1 - var(--nav-stick-vis, 0) * 0.3)
+    );
+  }
+}
+/* The logo rides dark over light sections and flips white over the body's
+   dark zones (tunnel / Let's-Talk chamber) and the open menu gradient. */
+body.is-dark #header-logo {
+  color: #fff;
+}
+#header.--menu-opened #header-logo {
+  color: #fff;
+}
+
+/* ---- Tablet + mobile: the overlay owns the header -----------------
+   While the staggered menu is open, the overlay panel (full-width,
+   white) is the whole screen — the header must read as three floating
+   controls on it, NOT a pill: the veil folds every stick-driven visual
+   (frost, border, radius, width shrink, lift) back to the plain bar,
+   and the logo stays DARK the way it essentially is (the white panel
+   is the background). As the overlay animates out the veil lifts and
+   the pill morphs back in on the transition curve. */
+@media (max-width: 1024px) {
+  #header.--menu-opened #header-container {
+    --nav-menu-veil: 0;
+  }
+  #header.--menu-opened #header-logo {
+    color: #0a0a0c;
+  }
+  /* The overlay carries only the three controls — logo, sound, menu. */
+  #header.--menu-opened #header-right-talk-btn {
+    display: none;
+  }
+}
+#header-right {
+  display: flex;
+  align-items: center;
+  gap: 1.05em;
+  pointer-events: auto;
+}
+/* ---- Sound toggle — the audio-wave button -------------------------------
+   THE PRIMARY-BLUE DISC — the ambient sound toggle carries the brand
+   blue as its resting coat: the wave and the bars are white ink on
+   blue. ON (unmuted): a traveling wave STROKE — one continuous line
+   making a wave, sliding through the disc like a live audio signal,
+   with a soft breathing halo around the disc. OFF (muted): the five
+   bars lie down into a low, quiet line — the paused waveform.
+   Hover/focus: the SAME flow-fill mechanic as every .cta pill, played
+   in reverse — a WHITE circle at the button's heart swells until the
+   disc floods white, the ink flips brand blue, and the ring blooms
+   just outside. */
+#header-right-sound-btn {
+  position: relative;
+  width: 3.2em;
+  height: 3.2em;
+  font-size: 0.875em;
+  border: 0;
+  background: var(--color-blue);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  color: #fff;
+  box-shadow:
+    0 6px 24px rgb(26 47 251 / 0.32),
+    0 1px 2px rgb(26 47 251 / 0.2);
+  transition:
+    color 0.25s 0.05s,
+    scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#header-right-sound-btn:hover {
+  color: var(--color-blue);
+}
+#header-right-sound-btn:active {
+  scale: 0.95;
+}
+/* THE FLOW FILL — same DNA as .cta::before, inverted for the blue disc:
+   a WHITE circle swells from the heart until the disc floods white and
+   the ink flips blue (the pill floods blue; the blue disc floods white
+   — one mechanic, mirrored). */
+.sound-flood {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sound-flood::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    width 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+    height 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.2s ease;
+  will-change: width, height;
+}
+#header-right-sound-btn:hover .sound-flood::before,
+#header-right-sound-btn:focus-visible .sound-flood::before {
+  width: 9em;
+  height: 9em;
+  opacity: 1;
+}
+/* Expanding focus/hover ring — blooms just outside the disc */
+#header-right-sound-btn::after {
+  content: "";
+  position: absolute;
+  inset: -0.28em;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-blue);
+  opacity: 0;
+  transform: scale(0.78);
+  transition:
+    opacity 0.35s,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+#header-right-sound-btn:hover::after,
+#header-right-sound-btn:focus-visible::after {
+  opacity: 1;
+  transform: scale(1);
+}
+/* Soft breathing halo while the ambient bed is live — white light
+   breathing off the blue disc */
+#header-right-sound-btn:not(.is-muted)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4);
+  animation: sound-halo 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  pointer-events: none;
+}
+@keyframes sound-halo {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4);
+  }
+  55% {
+    box-shadow: 0 0 0 6px rgb(255 255 255 / 0);
+  }
+}
+/* THE WAVE — the ON state: one continuous stroked line traveling through
+   the disc. The svg spans two disc-widths and the path repeats every 32
+   viewBox units, so translateX(-50%) slides exactly one period per loop
+   and the wave reads as endless. Both icon states share the grid cell
+   (grid-area 1/1) and crossfade on the site's settle curve. */
+.sound-wave {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  width: 1.55em;
+  height: 1em;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.72);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.sound-wave svg {
+  display: block;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+.sound-wave-path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#header-right-sound-btn:not(.is-muted) .sound-wave {
+  opacity: 1;
+  transform: none;
+}
+#header-right-sound-btn:not(.is-muted) .sound-wave svg {
+  animation: sound-wave-travel 1.15s linear infinite;
+}
+@keyframes sound-wave-travel {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #header-right-sound-btn:not(.is-muted) .sound-wave svg {
+    animation: none;
+  }
+}
+/* THE BARS — the OFF state: the wave settles into a low static line
+   (a "paused waveform", softer than a mute glyph). Hidden while the
+   wave is live. */
+.sound-bars {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16em;
+  height: 1.15em;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+#header-right-sound-btn:not(.is-muted) .sound-bars {
+  opacity: 0;
+  transform: scale(0.72);
+}
+#header-right-sound-btn:not(.is-muted) .sound-bars i {
+  animation-play-state: paused;
+}
+.sound-bars i {
+  display: block;
+  width: 2px;
+  background: currentColor;
+  border-radius: 999px;
+  transform-origin: center;
+  animation: soundbar var(--sb-dur, 1s) ease-in-out var(--sb-delay, 0s) infinite
+    alternate;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s;
+  will-change: transform;
+}
+.sound-bars i:nth-child(1) {
+  height: 38%;
+  --sb-dur: 0.92s;
+  --sb-delay: -0.2s;
+}
+.sound-bars i:nth-child(2) {
+  height: 66%;
+  --sb-dur: 1.16s;
+  --sb-delay: -0.55s;
+}
+.sound-bars i:nth-child(3) {
+  height: 100%;
+  --sb-dur: 0.84s;
+  --sb-delay: -0.35s;
+}
+.sound-bars i:nth-child(4) {
+  height: 72%;
+  --sb-dur: 1.08s;
+  --sb-delay: -0.78s;
+}
+.sound-bars i:nth-child(5) {
+  height: 46%;
+  --sb-dur: 0.98s;
+  --sb-delay: -0.5s;
+}
+/* Muted — the wave lies down into a low, quiet line */
+#header-right-sound-btn.is-muted .sound-bars i {
+  animation: none;
+  transform: scaleY(0.2);
+  opacity: 0.55;
+}
+@keyframes soundbar {
+  from {
+    transform: scaleY(0.24);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.pill-btn {
+  position: relative;
+  height: 3.375em;
+  font-size: 16.8px;
+  padding: 0 1.5em 0 1.625em;
+  border: 0;
+  border-radius: 6.25em;
+  font-weight: 500;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.625em;
+  overflow: hidden;
+  transition:
+    color 0.25s 0.05s,
+    scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  letter-spacing: 0.02em;
+}
+/* LET'S TALK is the standard .cta pill now (see the PILL CTA block) —
+   only the dark-zone tint is managed here. */
+#header-right-talk-btn {
+  box-shadow: 0 6px 28px rgb(10 10 12 / 0.12), 0 1px 2px rgb(10 10 12 / 0.05);
+}
+/* THE MENU PILL — no color flood on hover (by design): the button
+   keeps its quiet white coat and the dots-rotate + label-flip carry
+   the interaction. Hover only breathes a whisper of warmth into the
+   shadow and lifts the dots a touch sooner — the menu animation it
+   always had, nothing competing with it. */
+#header-right-menu-btn {
+  background: #fff;
+  color: #000;
+  gap: 0.625em;
+  min-width: 6.5em;
+  justify-content: center;
+  box-shadow: 0 6px 28px rgb(10 10 12 / 0.09), 0 1px 2px rgb(10 10 12 / 0.04);
+  transition:
+    color 0.25s 0.05s,
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#header-right-menu-btn:hover,
+#header-right-menu-btn:focus-visible {
+  box-shadow: 0 10px 34px rgb(10 10 12 / 0.14), 0 1px 2px rgb(10 10 12 / 0.05);
+}
+#header-right-menu-btn:active {
+  scale: 0.95;
+}
+#header-right-menu-btn.--opened {
+  background: #fff;
+  color: #000;
+}
+.menu-label,
+.menu-dots {
+  z-index: 1;
+}
+.menu-dots {
+  position: relative;
+  width: 1.15em;
+  height: 1.15em;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.1, 1);
+}
+.menu-dots span {
+  position: absolute;
+  top: 50%;
+  width: 0.3125em;
+  height: 0.3125em;
+  background: currentColor;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.menu-dots span:first-child {
+  left: 0.1em;
+}
+.menu-dots span:last-child {
+  right: 0.1em;
+}
+#header-right-menu-btn:hover .menu-dots,
+#header-right-menu-btn.--opened .menu-dots {
+  transform: rotate(270deg);
+}
+.menu-label {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  line-height: 1.2em;
+}
+.menu-label-open,
+.menu-label-close {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.1, 1);
+}
+.menu-label-close {
+  transform: translateY(110%);
+}
+#header-right-menu-btn.--opened .menu-label-open {
+  transform: translateY(-110%);
+}
+#header-right-menu-btn.--opened .menu-label-close {
+  transform: translateY(0);
+}
+
+/* ============================================================
+   STAGGERED MENU — React Bits opening effect, site content.
+   Colored underlays lead, the white panel follows, labels rise
+   out of their clip boxes staggered, numbers bloom, footer and
+   socials arrive last. GSAP owns the motion (staggered-menu.tsx);
+   the CSS below only paints the pieces.
+   ============================================================ */
+.staggered-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 55; /* header band (60) stays above and keeps its toggle */
+  pointer-events: none;
+  color: #0a0a0c;
+  --sm-accent: var(--color-blue);
+  --sm-panel-w: clamp(320px, 30vw, 460px);
+}
+/* Dark veil over the page while the menu is open — animated by GSAP,
+   sits under the prelayers and panel, above the page content. */
+.sm-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, rgba(11, 11, 18, 0.92), rgba(11, 11, 18, 0.35));
+  opacity: 0;
+  pointer-events: none;
+}
+/* The underlay columns — same footprint as the panel, stacked behind it */
+.sm-prelayers {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--sm-panel-w);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0; /* mount guard — GSAP flips it on once parked offscreen */
+}
+.sm-prelayer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0; /* mount guard */
+}
+/* The panel itself */
+.sm-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--sm-panel-w);
+  height: 100%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 7.5em 2.25em 2em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 2;
+  pointer-events: auto;
+  opacity: 0; /* mount guard — GSAP parks it offscreen before paint */
+  box-shadow: -30px 0 80px rgb(10 10 12 / 0.22);
+}
+.sm-panel-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+/* ---- Big staggered items ---- */
+.sm-panel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.sm-panel-itemWrap {
+  position: relative;
+  overflow: hidden; /* the clip each label rises out of */
+  line-height: 1;
+}
+.sm-panel-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  color: #0a0a0c;
+  font-weight: 500;
+  font-size: 3.25rem;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  cursor: pointer;
+  text-decoration: none;
+}
+.sm-panel-itemLabel {
+  display: inline-block;
+  will-change: transform;
+  transform-origin: 50% 100%;
+}
+/* Flip hover — the site's link language, riding the staggered items */
+.sm-panel-item .ml-flip {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+}
+.sm-panel-item .ml-text,
+.sm-panel-item .ml-clone {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition: transform 0.4s var(--ease-dx);
+}
+.sm-panel-item .ml-clone {
+  color: var(--sm-accent);
+  transform: translateY(108%);
+}
+.sm-panel-item:hover .ml-text,
+.sm-panel-item:focus-visible .ml-text {
+  transform: translateY(-108%);
+}
+.sm-panel-item:hover .ml-clone,
+.sm-panel-item:focus-visible .ml-clone {
+  transform: translateY(0);
+}
+.sm-panel-item.is-active {
+  color: var(--sm-accent);
+}
+/* decimal-leading-zero numbering — blooms in via --sm-num-opacity */
+.sm-panel-list[data-numbering] {
+  counter-reset: smItem;
+}
+.sm-panel-list[data-numbering] .sm-panel-item::after {
+  counter-increment: smItem;
+  content: counter(smItem, decimal-leading-zero);
+  margin-left: auto;
+  align-self: flex-start;
+  margin-top: 0.18em;
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--sm-accent);
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--sm-num-opacity, 0);
+}
+/* ---- Footer stack: newsletter, labs, socials ---- */
+.sm-foot {
+  margin-top: auto;
+  padding-top: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+.sm-newsletter {
+  background: var(--color-off-white);
+  border-radius: 0.625rem;
+  padding: 1.5em 1.25em;
+}
+/* The shared newsletter well goes white on the off-white card */
+.sm-newsletter .newsletter-field-bg {
+  background: #fff;
+}
+.sm-newsletter-title {
+  font-size: 1.75em;
+  line-height: 1.05;
+  margin: 0 0 1em;
+  font-weight: 400;
+}
+.sm-newsletter-title span {
+  display: block;
+}
+/* The DNX labs row — the reference widget: a black strip carrying the
+   studio memoji in a thin white ring, the display-weight "DNX labs"
+   title, and a lone arrow pushed to the far edge (space-between).
+   Everything optically centered on one axis; the arrow nudges forward
+   on hover. */
+.sm-labs {
+  background: #000;
+  color: #fff;
+  border-radius: 0.875rem;
+  padding: 1.05em 1.3em;
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  text-decoration: none;
+  min-height: 4.9em;
+}
+.sm-labs .sm-labs-avatar {
+  width: 3em;
+  height: 3em;
+  flex: none;
+  border-radius: 999px;
+  padding: 2px; /* the thin white ring */
+  background: #fff;
+}
+.sm-labs .sm-labs-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #0a0a0c;
+}
+.sm-labs .sm-labs-title {
+  flex: 1;
+  font-size: 1.9em;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.sm-labs-arrow {
+  width: 1.65em;
+  height: 1.65em;
+  flex: none;
+  transition: transform 0.45s var(--ease-dx);
+}
+.sm-labs:hover .sm-labs-arrow {
+  transform: translateX(0.35em);
+}
+.sm-socials {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0.25rem 0.75rem;
+}
+.sm-socials-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--sm-accent);
+}
+.sm-socials-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.sm-socials-link {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #111;
+  text-decoration: none;
+  display: inline-block;
+  padding: 2px 0;
+  transition:
+    color 0.3s ease,
+    opacity 0.3s ease;
+}
+.sm-socials-link:hover {
+  color: var(--sm-accent);
+}
+.sm-socials-link:focus-visible {
+  outline: 2px solid var(--sm-accent);
+  outline-offset: 3px;
+}
+.sm-socials-list:hover .sm-socials-link:not(:hover),
+.sm-socials-list:focus-within .sm-socials-link:not(:focus-visible) {
+  opacity: 0.35;
+}
+/* ---- Staggered menu responsive ---- */
+@media (max-width: 1200px) {
+  .staggered-menu {
+    --sm-panel-w: clamp(300px, 34vw, 420px);
+  }
+}
+/* Tablet + mobile — the panel is the full white sheet: the whole
+   overlay owns the screen, so the header's plain bar (dark logo +
+   sound + menu) floats legibly on it edge to edge. */
+@media (max-width: 1024px) {
+  .staggered-menu {
+    --sm-panel-w: 100%;
+  }
+  .sm-veil {
+    /* Flatter, more opaque veil — the sheet's own edge glow, mostly
+       hidden behind the full-width panel */
+    background: rgba(11, 11, 18, 0.72);
+  }
+}
+@media (max-width: 812px) {
+  .staggered-menu {
+    --sm-panel-w: 100%;
+  }
+  .sm-veil {
+    /* Flatter, more opaque veil on mobile — keeps the white flipped logo
+       legible across the whole width while the menu is open */
+    background: rgba(11, 11, 18, 0.78);
+  }
+  .sm-panel {
+    padding: 5.5em 1.25em 1.5em;
+  }
+  .sm-panel-list {
+    gap: 0.375rem;
+  }
+  .sm-panel-item {
+    font-size: 2.75rem;
+  }
+}
+/* Reference #footer-newsletter-input anatomy — a relative well with a
+   separate paint layer (.newsletter-field-bg), inline input and the small
+   filled-arrow submit. The placeholder stays hidden until focus. */
+.newsletter-field {
+  position: relative;
+  height: 3.5em;
+}
+.newsletter-field-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--color-off-white);
+  border-radius: 1.125rem;
+  transform-origin: left;
+}
+.newsletter-field input {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  padding: 0.625em 3.5em 0.625em 1.25em;
+  font-size: 1em;
+}
+.newsletter-field input::placeholder {
+  color: inherit;
+  opacity: 0;
+  transition: opacity 0.5s 0.3s;
+}
+.newsletter-field:focus-within input::placeholder {
+  opacity: 0.3;
+}
+.newsletter-field-arrow {
+  position: absolute;
+  top: 50%;
+  right: 0.6em;
+  width: 2.5em;
+  height: 2.5em;
+  margin-top: -1.25em;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.newsletter-field-arrow svg {
+  width: 55%;
+  height: auto;
+}
+.newsletter-feedback {
+  font-size: 0.75em;
+  margin: 0.5em 0 0;
+  min-height: 1em;
+  color: var(--color-blue);
+}
+.newsletter-feedback.--error {
+  color: var(--color-red);
+}
+
+/* ============================================================
+   LAYOUT PRIMITIVES
+   ============================================================ */
+#ui {
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+#page-container {
+  position: relative;
+  width: 100%;
+}
+.section {
+  position: relative;
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+}
+
+/* ============================================================
+   PILL CTA — THE button standard (flow-fill hover, the signature)
+   Every action button on the site is this pill: uppercase 16.8px type
+   on a 3.375em (56.7px) pill — all buttons share these exact metrics.
+   Hover is the React Bits FlowButton exchange: a blue circle swells
+   from the pill's heart until it floods the whole pill, the dot darts
+   out the left edge while the arrow darts in from the right, and the
+   label glides across to meet it — the radius never changes.
+   Variants:
+   .cta--outline  transparent rest with an ink hairline (identical hover)
+   .cta--compact  shorter pill for in-card actions (same DNA)
+   .cta--ghost    quiet text action (no fill, dot tints)
+   ============================================================ */
+.cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  height: 3.375em;
+  padding: 0 1.5em 0 1.625em;
+  border: 0;
+  border-radius: 5.3125em;
+  background: #fff;
+  color: #000;
+  font-family: inherit;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 16.8px;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  box-shadow: 0 6px 10px #0000000a, 0 2px 4px #0000000a;
+  transition:
+    color 0.25s 0.05s,
+    scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* THE FLOW FILL — the FlowButton mechanic on the site pill: a circle at
+   the button's heart swells until the whole pill is flooded blue. The
+   pill's radius stays untouched through the whole exchange. Quick — the
+   whole hover choreography lands in ~0.35s. */
+.cta::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--color-blue);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    width 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+    height 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.2s ease;
+  will-change: width, height;
+}
+.cta:hover::before {
+  width: 20em;
+  height: 20em;
+  opacity: 1;
+}
+.cta .cta-dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: #000;
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cta .cta-text {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.38s ease-out;
+  white-space: nowrap;
+}
+.cta .cta-arrow {
+  position: absolute;
+  right: 1em;
+  z-index: 1;
+  width: 1.2em;
+  height: 1.2em;
+  color: var(--color-blue);
+  border-radius: 50%;
+  transform: translateX(3em);
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cta .cta-arrow svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* Hover — the FlowButton choreography: the circle floods the pill, the
+   dot darts out the left edge while the arrow darts in from the right
+   (pointing back), and the label glides across to meet it. */
+.cta:hover {
+  color: #fff;
+}
+.cta:hover .cta-text {
+  transform: translateX(-1.5em);
+}
+.cta:hover .cta-dot {
+  transform: translateX(-2.75em);
+}
+.cta:hover .cta-arrow {
+  transform: none;
+}
+.cta:hover .cta-arrow svg {
+  color: #fff;
+}
+.cta:active {
+  scale: 0.95;
+}
+.cta:disabled,
+.cta.is-disabled {
+  pointer-events: none;
+  opacity: 0.55;
+}
+/* outline — transparent rest, ink hairline; the hover is identical */
+.cta--outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--color-dx-line-strong);
+}
+.cta--outline:hover {
+  box-shadow: inset 0 0 0 1.5px var(--color-blue);
+}
+/* compact — in-card actions, same type at a shorter pill */
+.cta--compact {
+  height: 2.75em;
+  padding: 0 1.25em 0 1.375em;
+  gap: 0.8em;
+}
+/* ghost — quiet text action */
+.cta--ghost {
+  background: transparent;
+  box-shadow: none;
+  padding: 0 0.5em;
+  height: auto;
+}
+.cta--ghost .cta-dot {
+  width: 0.375em;
+  height: 0.375em;
+}
+.cta--ghost .cta-arrow {
+  display: none;
+}
+/* ghost is a quiet text action — no flood circle either */
+.cta--ghost::before {
+  display: none;
+}
+.cta--ghost:hover {
+  background: transparent;
+  color: var(--color-blue);
+}
+.cta--ghost:hover .cta-dot {
+  transform: none;
+  background: var(--color-blue);
+}
+.cta--ghost:hover .cta-text {
+  transform: none;
+}
+/* tiny spinner inside a cta-arrow slot (loading states) */
+.cta-spin {
+  width: 100%;
+  height: 100%;
+  animation: cta-rotate 0.9s linear infinite;
+}
+@keyframes cta-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+   FLOW ICON — the icon-chip hover standard (flow-fill, the signature)
+   Any icon that sits in a quiet chip — the contact detail rounds, the
+   social rounds, any white disc with an accent glyph — carries the
+   .cta pill's exact hover mechanic: a blue circle at the chip's heart
+   swells until the whole chip floods brand blue while the ink flips
+   white. One interaction language across every button and icon on
+   the site.
+   ============================================================ */
+.flow-icon {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 0.25s 0.05s,
+    border-color 0.3s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.flow-icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: var(--color-blue);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition:
+    width 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+    height 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.2s ease;
+  will-change: width, height;
+}
+.flow-icon:hover,
+.flow-icon:focus-visible {
+  color: #fff;
+  border-color: var(--color-blue);
+}
+.flow-icon:hover::before,
+.flow-icon:focus-visible::before {
+  width: 9em;
+  height: 9em;
+  opacity: 1;
+}
+.flow-icon:active {
+  scale: 0.94;
+}
+
+/* ============================================================
+   ABOUT SILK — the portrait's living surface
+   The About page's face floats on a silk panel, not a white card:
+   a cool silver sheen with the light pooling high, and a slow band
+   of light drifting across the fabric so the surface reads as
+   breathing — the same "alive at rest" language as the face cloth
+   that flutters over it. No border box: the sheen IS the edge.
+   ============================================================ */
+.about-silk {
+  border: 1px solid rgb(10 10 12 / 0.05);
+  background:
+    radial-gradient(130% 100% at 28% -6%, rgb(255 255 255 / 0.95), transparent 58%),
+    linear-gradient(
+      168deg,
+      #f3f4f8 0%,
+      #e9ebf1 34%,
+      #f5f6f9 58%,
+      #edeef4 100%
+    );
+  box-shadow: 0 24px 60px rgb(10 10 12 / 0.07);
+}
+/* the drifting sheen — one soft band of light sweeping the silk,
+   looping with a long calm tail so it never reads as a loop */
+.about-silk::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 255 255 / 0.55) 50%,
+    transparent 60%
+  );
+  animation: about-silk-sheen 9s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes about-silk-sheen {
+  0% {
+    transform: translateX(-55%) rotate(0.001deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.75;
+  }
+  52% {
+    transform: translateX(4%) rotate(0.001deg);
+    opacity: 0.5;
+  }
+  86%,
+  100% {
+    transform: translateX(55%) rotate(0.001deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-silk::before {
+    animation: none;
+    opacity: 0.4;
+    transform: none;
+    inset: 0;
+  }
+}
+
+/* ============================================================
+   DX FIELDS — the input standard (no black stroke; a soft animated
+   touch state)
+   Inputs never carry a hard ink stroke: at rest a barely-there
+   hairline on the raised panel; on touch the stroke animates to the
+   brand blue while a soft ring blooms — both on the site's settle
+   curve, so the focus lands as one smooth gesture.
+   ============================================================ */
+.dx-input {
+  border-color: rgb(10 10 12 / 0.07);
+  transition:
+    border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
+}
+.dx-input:hover {
+  border-color: rgb(10 10 12 / 0.14);
+}
+.dx-input:focus-visible,
+.dx-input:focus {
+  outline: none;
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 4px rgb(26 47 251 / 0.12);
+}
+.dx-input::placeholder {
+  transition: color 0.3s ease;
+}
+.dx-input:focus::placeholder {
+  color: var(--color-dx-mute);
+}
+
+/* ============================================================
+   DX SELECT — the dropdown's own choreography
+   Opening: the panel unfolds from just under the trigger — a soft
+   rise with a 0.97 settle — while each option cascades in on its own
+   beat (a 35ms stair). Closing: the whole panel breathes back up in
+   a quick 0.2s fade-lift. All on the site's settle curve.
+   ============================================================ */
+@keyframes dx-select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.97);
+  }
+}
+@keyframes dx-select-out {
+  to {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+}
+@keyframes dx-select-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+[data-slot="select-content"] {
+  transform-origin: var(--radix-select-content-transform-origin, top center);
+  animation: dx-select-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-slot="select-content"][data-state="closed"] {
+  animation: dx-select-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+[data-slot="select-item"] {
+  animation: dx-select-item-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-slot="select-item"]:nth-child(2) {
+  animation-delay: 0.035s;
+}
+[data-slot="select-item"]:nth-child(3) {
+  animation-delay: 0.07s;
+}
+[data-slot="select-item"]:nth-child(4) {
+  animation-delay: 0.105s;
+}
+[data-slot="select-item"]:nth-child(5) {
+  animation-delay: 0.14s;
+}
+[data-slot="select-item"]:nth-child(6) {
+  animation-delay: 0.175s;
+}
+[data-slot="select-item"]:nth-child(n + 7) {
+  animation-delay: 0.21s;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="select-content"],
+  [data-slot="select-item"] {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+   CROSSES — the + field markers
+   ============================================================ */
+.crosses {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cross {
+  position: absolute;
+  width: var(--cross-size);
+  height: var(--cross-size);
+}
+.cross::before,
+.cross::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(50% - 1px);
+  width: var(--cross-size);
+  height: 2px;
+  background: currentColor;
+}
+.cross::after {
+  transform: rotate(90deg);
+}
+.cross:nth-child(1) {
+  left: 0;
+  top: 0;
+}
+.cross:nth-child(2) {
+  right: 0;
+  top: 0;
+}
+.cross:nth-child(3) {
+  left: 0;
+  bottom: 0;
+}
+.cross:nth-child(4) {
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+.cross:nth-child(5) {
+  right: 0;
+  bottom: 0;
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--base-padding-y) var(--base-padding-x);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  align-content: start;
+}
+.hero-title {
+  grid-column: 4 / span 5;
+  margin: 0;
+  font-size: clamp(1rem, 1.8vw, 2rem);
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.hero-art {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 56vh;
+  min-height: 330px;
+  margin-top: 1.5em;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.hero-art::before {
+  content: "";
+  position: absolute;
+  width: min(60vw, 760px);
+  height: min(60vw, 760px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff 0%,
+    #c9d1ff 16%,
+    #6c7cff 34%,
+    #1a2ffb 53%,
+    #0a0f45 72%,
+    transparent 74%
+  );
+  filter: blur(2px);
+  opacity: 0.9;
+  animation: float 9s ease-in-out infinite;
+}
+.hero-art::after {
+  content: "";
+  position: absolute;
+  width: min(46vw, 560px);
+  height: min(46vw, 560px);
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  box-shadow:
+    0 0 0 7vw rgba(0, 0, 0, 0.02),
+    0 0 0 14vw rgba(0, 0, 0, 0.015);
+  animation: spin 40s linear infinite;
+}
+.hero-object {
+  position: relative;
+  width: min(42vw, 500px);
+  height: min(42vw, 500px);
+  animation: float 7s ease-in-out infinite reverse;
+  filter: drop-shadow(0 30px 50px rgba(10, 15, 69, 0.25));
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(-1.5%) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(2.5%) rotate(2deg);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hero-scroll {
+  position: absolute;
+  left: var(--base-padding-x);
+  right: var(--base-padding-x);
+  bottom: var(--base-padding-y);
+  height: var(--cross-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--cross-size);
+  font-weight: 500;
+}
+.hero-scroll::before,
+.hero-scroll::after {
+  content: "";
+  width: 8vw;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.55;
+}
+.hero-scroll::before {
+  margin-right: 2em;
+}
+.hero-scroll::after {
+  margin-left: 2em;
+}
+
+/* ============================================================
+   REEL — Bold Ideas, Brought to Life
+   ============================================================ */
+.reel {
+  padding: 14vw var(--base-padding-x) calc(100vh - 10vw);
+}
+.reel-title {
+  font-size: 10vw;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  margin: 0 0 2em;
+  font-weight: 400;
+}
+.reel-title span {
+  display: block;
+}
+.reel-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  align-items: start;
+}
+.reel-thumb {
+  grid-column: 1 / span 5;
+  position: relative;
+  aspect-ratio: 16/9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b0b12;
+  cursor: pointer;
+}
+.reel-thumb video,
+.reel-thumb .reel-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+  transition:
+    transform 0.8s,
+    opacity 0.5s;
+}
+.reel-thumb:hover video,
+.reel-thumb:hover .reel-poster {
+  transform: scale(1.04);
+  opacity: 1;
+}
+.reel-thumb-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: clamp(2rem, 4.2vw, 7.5em);
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.reel-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 9.4em;
+  height: 6em;
+  max-width: 150px;
+  max-height: 96px;
+  border: 0;
+  border-radius: 22.5em;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  z-index: 2;
+  padding: 0;
+}
+.reel-play::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-blue);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.1, 1);
+}
+.reel-play:hover::before {
+  transform: scaleY(1);
+}
+.reel-play svg {
+  position: relative;
+  width: 2em;
+  height: 2em;
+  z-index: 1;
+  transition: color 0.3s;
+}
+.reel-play:hover svg {
+  color: #fff;
+}
+.reel-content {
+  grid-column: 7 / span 6;
+  font-size: clamp(1rem, 1.5vw, 3rem);
+  line-height: 1.4;
+}
+.reel-desc {
+  margin: 0 0 3em;
+}
+.reel-content .cta {
+  margin-top: 1em;
+}
+
+/* ============================================================
+   FEATURED WORK
+   ============================================================ */
+.featured {
+  padding: var(--base-padding-y) var(--base-padding-x)
+    clamp(90px, 10vw, 170px);
+  position: relative;
+  z-index: 2;
+  /* Transparent — the site-wide GridDistortion field (the pale pastel
+     wash) is the section's canvas. */
+}
+.featured-head {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.featured-title {
+  font-size: clamp(2.4rem, 5.9vw, 7.1rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 0;
+  font-weight: 400;
+  text-align: center;
+}
+.featured-desc {
+  width: 25%;
+  min-width: 220px;
+  line-height: 1.4;
+  font-size: clamp(0.75rem, 0.9vw, 1.2rem);
+  padding-bottom: 0.5em;
+}
+/* The lens row stage — a full-bleed measured-height box the FlexCarousel
+   engine renders into. The reveal piece's inner span is the layout
+   wrapper, so the stage sizing hangs off it. */
+.featured-carousel {
+  margin-top: 6vw;
+}
+.featured-carousel > .pf-piece-inner,
+.featured-carousel > .scroll-reveal-text,
+.featured-carousel .wr-pane,
+.featured-carousel .wr-content {
+  display: block;
+}
+.featured-carousel-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 68vh, 800px);
+  min-height: 440px;
+}
+@media (max-width: 812px) {
+  .featured-carousel-stage {
+    height: clamp(340px, 56vh, 560px);
+    min-height: 340px;
+  }
+}
+.featured-cta-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 8vw;
+}
+.projects-page-title {
+  font-size: 17vw;
+  line-height: 1;
+  margin: 0;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+.projects-count {
+  font-family: var(--font-plexmono), monospace;
+  font-size: 3vw;
+  vertical-align: top;
+}
+
+/* ============================================================
+   GOAL — Where creative ideas become immersive experiences
+   ============================================================ */
+.goal {
+  position: relative; /* useScroll target — must be non-static */
+  /* Pulled up tight under the arena panel — no dead runway between the
+     two sections. */
+  padding: 4.5vw var(--base-padding-x) 13vw;
+}
+.goal-title {
+  font-size: clamp(2.4rem, 5.9vw, 7.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  /* The iterated register — the display heading steps in from the page
+     margin (≈15vw from the edge: the section padding + this inset). */
+  margin: 0.3em 0 0.5em clamp(0px, 9.9vw, 212px);
+  max-width: 13em;
+  font-weight: 400;
+}
+.goal-texts {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  font-size: clamp(1rem, 1.25vw, 1.6rem);
+  line-height: 1.45;
+}
+.goal-paras {
+  grid-column: 7 / span 5;
+  margin-right: 4vw;
+  margin-left: auto;
+}
+.goal-paras p {
+  margin: 0 0 1em;
+}
+.goal-tunnel-title {
+  text-align: center;
+  font-size: 6vw;
+  line-height: 1;
+  color: #fff;
+  margin: 15vw 0 4vw;
+  position: relative;
+  z-index: 3;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.goal-tunnel-title span {
+  display: block;
+}
+
+/* ---- CaseStudy: the reading sheet ------------------------------------------
+   The case study's body rides a full-width white document sheet that
+   rises over the dotted canvas (the reference capture's treatment) —
+   the sticky TOC and all eight sections live on it; the dotted paper
+   stays visible above (hero, meta strip, cover) and returns below the
+   next-project band. */
+.case-sheet {
+  position: relative;
+  background: #ffffff;
+  border-top: 1px solid var(--color-dx-line);
+  border-bottom: 1px solid var(--color-dx-line);
+  box-shadow: 0 -18px 44px rgb(10 10 18 / 0.05);
+}
+
+/* ============================================================
+   END — 350vh sticky "Let's Talk" — the WHITE chamber
+   ============================================================ */
+.end {
+  position: relative;
+  height: 350vh;
+  /* Flow sheet — the light chamber rises over the light marquee band. */
+  z-index: 2;
+  margin-top: -10vh;
+  border-radius: var(--global-border-radius) var(--global-border-radius) 0 0;
+  /* The same white the footer sheet carries — the footer slides up and
+     fully blends in as it animates in (no seam, no dark edge). */
+  background: var(--color-background);
+}
+.end-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  /* dvh — the chamber always fills the live viewport on mobile, tracking
+     the collapsing address bar (no light strip under the finale). */
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The light chamber — pure white at the edges (the footer's own
+     color, so the hand-off is seamless) with the living wash layer
+     above carrying the only color. */
+  background: var(--color-background);
+  color: #0a0a0c;
+}
+
+/* ---- The wash — a whisper of brand tint breathing at the top of the
+   white chamber, dissolving to pure white before the footer arrives.
+   It drifts on the slowest parallax layer, so the chamber reads deep
+   without ever leaving white. ---- */
+.end-wash {
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42vmax 30vmax at 50% 12%, rgb(26 47 251 / 0.075), transparent 68%),
+    radial-gradient(30vmax 22vmax at 82% 4%, rgb(136 50 247 / 0.05), transparent 66%),
+    radial-gradient(26vmax 20vmax at 12% 10%, rgb(59 196 232 / 0.045), transparent 62%);
+}
+
+/* ---- The director — the real 3D fuzzy character (its own WebGL
+   canvas, see end-character.tsx): peeking from behind the headline,
+   its face and eyes clear ABOVE the title's first line, chest behind
+   it. Sized and placed in viewport units so the composition holds on
+   every screen — phone, tablet, desktop. ---- */
+.end-character-stage {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(42vh, 82vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: 1;
+  will-change: transform;
+  pointer-events: none;
+}
+.end-character-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* The title block — biased down the chamber: the padding asymmetry
+   pushes the headline below the character's face (the giant type owns
+   the lower half, the face peeks over it), with generous air to the
+   subtitle high above. Tied to vh so short viewports keep the same
+   composition instead of colliding. */
+.end-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 41vh var(--base-padding-x) 13vh;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* THE LIQUID CARRIER — the whole chamber (wash, character, headline)
+   rides the scroll-velocity skew/scale (see End.tsx): fast scrolling
+   tips the layers a touch and breathes their scale, the spring settles
+   them back level — the parallax reads as fluid carrying the content
+   up, not rails. */
+.end-liquid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+/* The subtitle — its OWN top layer: just below the floating header,
+   high on the clear white chamber, always above the character's
+   crown, never over the fur, with real air between it and the
+   headline below. Ink on white, always readable. */
+.end-subtitle {
+  position: absolute;
+  top: 18vh;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0 var(--base-padding-x);
+  text-align: center;
+  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: rgb(10 10 12 / 0.6);
+}
+.end-title {
+  --font-size: min(10vw, 17vh);
+  position: relative;
+  width: fit-content;
+  margin: 0.4em auto auto;
+  line-height: 1;
+  font-size: var(--font-size);
+  font-weight: 400;
+  color: #0a0a0c;
+  /* STRICTLY CENTERED — both display lines ("Let's work" / "together!")
+     center-align inside the block on desktop, tablet and mobile alike. */
+  text-align: center;
+}
+.end-title span {
+  display: block;
+  position: relative;
+}
+.end-title .line-decoration {
+  position: absolute;
+  height: 0.07em;
+  left: 0.05em;
+  right: 0.05em;
+  top: 0.85em;
+  background: #0a0a0c;
+  transform-origin: left;
+}
+.end-title .line-decoration-bottom {
+  /* Anchored to the CENTER — the short stroke sits just left of the
+     middle, so the centered line's underline reads as one composition. */
+  left: auto;
+  right: calc(50% + 0.45em);
+  width: 0.82em;
+  top: auto;
+  bottom: 0.1em;
+}
+.end-title .line-decoration-bottom2 {
+  left: calc(50% + 0.45em);
+  width: 2.45em;
+}
+.end-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 4.6vh;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  height: 3.375em;
+  width: 15em;
+  max-width: 80vw;
+  background: #fff;
+  color: #000;
+  border-radius: 100px;
+  border: 1px solid var(--color-dx-line);
+  box-shadow: 0 6px 10px #0000000a, 0 2px 4px #0000000a;
+  overflow: hidden;
+  /* The button standard's exact metrics: uppercase 16.8px type on a
+     3.375em (56.7px) pill — same as every .cta on the site. A <button>
+     now (it opens the work-together modal), so the UA's button chrome
+     is reset here. */
+  font-family: inherit;
+  font-size: 16.8px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.4s 0.1s;
+}
+/* The flow fill — same FlowButton circle as the .cta standard: swells
+   from the pill's heart on hover and floods it blue. The radius stays
+   exactly as it is — the pill never morphs. */
+.end-bottom::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--color-blue);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    width 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+    height 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.3s ease;
+  will-change: width, height;
+}
+.end-bottom:hover::before {
+  width: 20em;
+  height: 20em;
+  opacity: 1;
+}
+.end-bottom:hover {
+  color: #fff;
+}
+.end-bottom-text-wrap {
+  position: relative;
+  overflow: hidden;
+  height: 1.5em;
+}
+.end-bottom-text {
+  font-size: 1em;
+  white-space: nowrap;
+  line-height: 1.5;
+  animation: 3s 0.2s infinite cubic-bezier(0.1, 0, 0.1, 1) text-animation;
+}
+.end-bottom-text:last-child {
+  position: absolute;
+  top: -1.5em;
+}
+.end-arrow-wrap {
+  position: relative;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+}
+.end-arrow {
+  width: 1em;
+  height: 1em;
+  animation: 3s infinite cubic-bezier(0.1, 0, 0.1, 1) arrow-animation;
+}
+.end-arrow:last-child {
+  position: absolute;
+  top: -1em;
+}
+@keyframes arrow-animation {
+  0% {
+    transform: translateY(0);
+  }
+  33% {
+    transform: translateY(1em);
+  }
+  100% {
+    transform: translateY(1em);
+  }
+}
+@keyframes text-animation {
+  0% {
+    transform: translateY(0);
+  }
+  33% {
+    transform: translateY(1.5em);
+  }
+  100% {
+    transform: translateY(1.5em);
+  }
+}
+
+/* ============================================================
+   FOOTER — the fuzzy critter sheet (ui/fuzzy-critter-footer) in the
+   reference stacking context: z-3 so it scrolls over the End chamber's
+   sticky finale, with the -2px overlap covering the seam where the
+   sheet meets the chamber. The component carries all its own layout
+   (the scoped fcf-* styles, injected with the component).
+   ============================================================ */
+#footer-sheet {
+  position: relative;
+  z-index: 3;
+  margin-top: -2px;
+  background: var(--color-background);
+  /* The codrops-paper footer lift: the sheet is the mask frame; the
+     content inside slides down into place as the footer enters. */
+  overflow: hidden;
+}
+/* The fixed header pills float over the page. The sheet's own 72px top
+   padding stays as the prompt wrote it; instead, the quiet zone between
+   the link columns and the bottom bar grows so that at rest — page
+   scrolled to the end — the columns have passed fully under the pills
+   and they float over empty sheet (the reference two-beat footer). */
+#footer-sheet .fcf-root .fcf-bottom {
+  margin-top: clamp(64px, 24vh, 320px);
+}
+@media (max-width: 760px) {
+  #footer-sheet .fcf-root .fcf-bottom {
+    margin-top: 64px;
+  }
+}
+
+/* ============================================================
+   SCROLL NAV — reference #scroll-nav-section: the black next-page
+   band with the uppercase stack, the giant title, the NEXT PAGE
+   progress rail and the five cross markers at 25% intervals.
+   ============================================================ */
+#scroll-nav-section {
+  position: relative;
+  display: block;
+  background-color: #121416;
+  color: #fff;
+  font-size: clamp(0.875rem, 1vw, 2rem);
+  padding: var(--base-padding-y) var(--base-padding-x);
+  z-index: 3;
+}
+#scroll-nav-content {
+}
+#scroll-nav-subtitle {
+  padding-top: 1em;
+  line-height: 1.4;
+  margin: 0;
+}
+#scroll-nav-main {
+  position: relative;
+  display: block;
+}
+#scroll-nav-text {
+  display: block;
+  white-space: nowrap;
+  font-size: 3.5em;
+  padding: 1em 0;
+  line-height: 1em;
+  transition: color 0.3s;
+}
+@media (hover: hover) {
+  #scroll-nav-main:hover #scroll-nav-text {
+    color: var(--color-dx-blue);
+  }
+}
+#scroll-nav-next {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -0.5em;
+  min-width: 200px;
+  width: 20%;
+  line-height: 1em;
+  display: flex;
+  align-items: flex-start;
+}
+#scroll-nav-next-text {
+  white-space: nowrap;
+}
+#scroll-nav-next-bar {
+  margin: calc(0.5em - 1px) 0.75em 0 0.75em;
+  flex-grow: 1;
+  height: 4px;
+  background-color: #34393f;
+  position: relative;
+  overflow: hidden;
+}
+#scroll-nav-next-bar-inner {
+  position: absolute;
+  inset: 0;
+  /* The primary brand blue — the same stroke as every accent on the
+     canvas (never the old lime). */
+  background-color: var(--color-dx-blue);
+  transform-origin: 0 0;
+}
+#scroll-nav-next-arrow {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+#scroll-nav-next-arrow svg {
+  width: 100%;
+  height: 100%;
+}
+#scroll-nav-cross-line {
+  position: relative;
+  width: calc(100% - 1em);
+  margin-left: 0.5em;
+  height: 1em;
+}
+.scroll-nav-cross {
+  position: absolute;
+  left: 0;
+  width: 1em;
+  height: 1em;
+}
+.scroll-nav-cross:nth-child(2) {
+  left: 25%;
+}
+.scroll-nav-cross:nth-child(3) {
+  left: 50%;
+}
+.scroll-nav-cross:nth-child(4) {
+  left: 75%;
+}
+.scroll-nav-cross:nth-child(5) {
+  left: 100%;
+}
+.scroll-nav-cross::before,
+.scroll-nav-cross::after {
+  position: absolute;
+  content: "";
+  width: 2px;
+  height: 1em;
+  left: 0;
+  background: #fff;
+}
+.scroll-nav-cross::after {
+  transform: rotate(90deg);
+}
+
+/* ============================================================
+   REVEAL — scroll-triggered fade-up
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  /* Reference entrance: arrive slightly tilted and low, settle square —
+     the "straighten as they land" choreography from the source site,
+     now running on the deal curve so every section entry shares the
+     card-deal's rise-and-settle motion language. */
+  transform: translateY(40px) rotate(-1.1deg) scale(0.985);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 1.05s var(--ease-dx),
+    transform 1.05s var(--ease-dx);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
+   PAPER REVEALS — the codrops-paper motion vocabulary
+   (line/word rise + expo, glyph fade-rise, media alpha fade)
+   ============================================================ */
+
+/* The gl-text line/word reveal: each unit sits one line-height below
+   its overflow mask, then rises on the expo curve. The pb/-mb pair
+   keeps descenders breathing through the mask at rest (the DOM
+   stand-in for the shader's opening mask). */
+.pt-root {
+  display: block;
+}
+.pt-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.pt-mask-inline {
+  display: inline-block;
+  vertical-align: bottom;
+}
+.pt-in {
+  display: block;
+  transform: translateY(108%);
+  will-change: transform;
+  transition-property: transform;
+  transition-timing-function: var(--paper-expo);
+}
+.pt-in.on {
+  transform: translateY(0);
+}
+
+/* The glyph reveal: power4Out alpha + 0.35em rise, no mask. */
+.pt-glyph {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  will-change: transform, opacity;
+  transition-property: transform, opacity;
+  transition-timing-function: var(--paper-out3);
+}
+.pt-glyph.on {
+  opacity: 1;
+  transform: translateY(0);
+}
+.pt-space {
+  display: inline-block;
+  white-space: pre;
+}
+.pt-line {
+  display: block;
+}
+
+/* The gl-media reveal — now the site-wide fade-in-UP law: every block,
+   card, terminal and UI piece arrives on the exact Bold-Ideas settle —
+   the same 26px rise + alpha on the same curve as .pf-piece (Reveal and
+   RevealPiece share one motion language; nothing on the site ever fades
+   in place). */
+.pf-fade {
+  opacity: 0;
+  transform: translateY(26px);
+  transition-property: opacity, transform;
+  transition-timing-function: var(--paper-out1);
+}
+.pf-fade.on {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* The piece reveal — blocks (RevealPiece) RISE as their ink settles in:
+   a quiet 26px lift with a slight scale (0.965 → 1) on the same curve,
+   so cards, headers and panels arrive with the same dimensional settle
+   the work containers own — everything scrolls up and grows into place
+   instead of a flat fade. (Reveal — the media fade — rides the same
+   rise without the scale, the codrops gl-media treatment.) */
+.pf-piece {
+  transform: translateY(26px) scale(0.965);
+  transition-property: opacity, transform;
+}
+.pf-piece.on {
+  transform: translateY(0) scale(1);
+}
+.pf-piece-inner {
+  display: block;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-in,
+  .pt-glyph,
+  .pf-fade {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ============================================================
+   VOICES — the Quote Orbit stage (the globe testimonial piece).
+   The component lays itself out on a 1280×696 design stage scaled to
+   fit — the wrapper just provides the height and the breathing room.
+   ============================================================ */
+.voices-orbit-stage {
+  position: relative;
+  width: 100%;
+  height: min(78svh, 720px);
+  min-height: 440px;
+  margin: clamp(1.5rem, 4vh, 3rem) 0 clamp(2rem, 5vh, 4rem);
+}
+@media (max-width: 640px) {
+  .voices-orbit-stage {
+    height: min(88svh, 620px);
+    min-height: 420px;
+  }
+}
+
+/* ============================================================
+   VIDEO OVERLAY — fullscreen reel
+   ============================================================ */
+#video-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+#video-overlay.--open {
+  display: flex;
+}
+#video-overlay video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.video-close {
+  position: absolute;
+  top: 2vw;
+  right: 2vw;
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: #000;
+  font-size: 1.2rem;
+  z-index: 2;
+}
+.video-controls {
+  position: absolute;
+  bottom: 3vw;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2em;
+  color: #fff;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+}
+.video-controls button {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-transform: uppercase;
+}
+.video-progress {
+  width: 30vw;
+  height: 4px;
+  background: #ffffff55;
+  position: relative;
+}
+.video-progress i {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* ============================================================
+   UTILITIES — shared DXPERIENCE primitives (views rely on these)
+   ============================================================ */
+@layer utilities {
+  .dx-pad {
+    padding-left: var(--base-padding-x);
+    padding-right: var(--base-padding-x);
+  }
+  .dx-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+  .dx-display-tight {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+  }
+  .dx-label {
+    font-family: var(--font-tech);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    /* eyebrows are shouted, always — uppercase + semi-bold */
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .dx-round {
+    border-radius: 20px;
+  }
+  @media (max-width: 812px) {
+    .dx-round {
+      border-radius: 12px;
+    }
+    .dx-pad {
+      padding-left: 25px;
+      padding-right: 25px;
+    }
+    .featured,
+    .end {
+      border-radius: 12px 12px 0 0;
+      margin-top: -7vh;
+    }
+  }
+  .dx-pill {
+    background: var(--color-dx-pill);
+    box-shadow:
+      0 6px 28px rgb(10 10 12 / 0.09),
+      0 1px 2px rgb(10 10 12 / 0.04);
+  }
+  .dx-link-line {
+    position: relative;
+  }
+  .dx-link-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dx-link-line:hover::after,
+  .dx-link-line:focus-visible::after,
+  .dx-link-line[data-active="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .dx-mask-fade-x {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 12%,
+      black 88%,
+      transparent
+    );
+  }
+  .dx-duotone {
+    background: var(--color-dx-blue);
+  }
+  .dx-duotone > img,
+  .dx-duotone > video {
+    filter: grayscale(1) contrast(1.08) brightness(0.96);
+    mix-blend-mode: luminosity;
+  }
+}
+
+/* Marquee */
+@keyframes dx-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.dx-marquee-track {
+  animation: dx-marquee var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+.dx-marquee-track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* Slow rotation for badges */
+@keyframes dx-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.dx-spin-slow {
+  animation: dx-spin-slow 14s linear infinite;
+}
+
+/* Availability pulse — cyan ring */
+@keyframes dx-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(59 196 232 / 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgb(59 196 232 / 0);
+  }
+}
+.dx-pulse {
+  animation: dx-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Film grain overlay */
+.dx-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+}
+
+/* ============================================================
+   RESPONSIVE — reference breakpoints
+   ============================================================ */
+@media (min-aspect-ratio: 21/9) {
+  html {
+    font-size: 0.85em;
+  }
+  .hero-title {
+    font-size: 1.7vw;
+    grid-column: 4 / span 3;
+  }
+  .reel-title {
+    font-size: 6.7vw;
+  }
+  .featured-title,
+  .goal-title {
+    font-size: 5.3vw;
+  }
+  .end-title {
+    --font-size: 6.7vw;
+  }
+}
+@media (max-width: 1000px) {
+  #footer-newsletter-header {
+    font-size: 2.5em;
+  }
+}
+@media (max-width: 812px) {
+  :root {
+    --base-padding-x: 25px;
+  }
+  #header {
+    padding-top: 25px;
+  }
+  #header-right-talk-btn {
+    display: none;
+  }
+  #header-right-menu-btn {
+    min-width: auto;
+    width: 3.375em;
+    padding: 0;
+    justify-content: center;
+  }
+  .menu-label {
+    display: none;
+  }
+  .hero-title {
+    grid-column: 1 / span 6;
+    font-size: 6vw;
+    margin-top: 1em;
+  }
+  .hero-art {
+    height: 50vh;
+  }
+  .reel {
+    padding-top: 14vw;
+    padding-bottom: 0;
+  }
+  .reel-title {
+    font-size: 13.8vw;
+  }
+  .reel-thumb {
+    grid-column: 1 / -1;
+  }
+  .reel-play {
+    max-width: 120px;
+    max-height: 76px;
+  }
+  .reel-content {
+    grid-column: 1 / span 6;
+    margin-top: 2em;
+  }
+  .reel-thumb-label {
+    font-size: 3rem;
+  }
+  .featured {
+    padding-top: 20vw;
+  }
+  .featured-head {
+    display: block;
+  }
+  .featured-title {
+    font-size: 15vw;
+  }
+  .featured-desc {
+    width: 100%;
+    font-size: clamp(0.98rem, 2.5vw, 1.2rem);
+    line-height: 1.55;
+    margin-top: 1.5em;
+  }
+  .goal {
+    padding: 12vw var(--base-padding-x) 16vw;
+  }
+  .goal-title {
+    /* Mobile: the short title, left-aligned on the same axis as the
+       body copy (--base-padding-x), never inset. */
+    font-size: 11.5vw;
+    max-width: none;
+    margin-left: 0;
+    text-align: left;
+  }
+  .goal-paras {
+    grid-column: 1 / -1;
+    font-size: 1.06rem;
+    line-height: 1.55;
+  }
+  .goal-tunnel-title {
+    font-size: 8vw;
+    margin-top: 20vw;
+  }
+  .end-title {
+    /* Mobile: two clean lines — “Let’s work / together!” — sized to the
+       narrower stage, with the face still clear above line one. */
+    --font-size: min(16.5vw, 12.5vh);
+  }
+  .end-title .line-decoration {
+    /* The long top rule reads as a stray divider once the first span
+       wraps — on small screens only the short strokes survive. */
+    display: none;
+  }
+  .end-title .line-decoration-bottom2 {
+    display: none;
+  }
+  .end-subtitle {
+    font-size: 0.95rem;
+    top: 16.5vh;
+  }
+  .end-content {
+    /* A touch more headroom than desktop: the smaller title block sits
+       lower so the character's whole face — eyes and mouth — reads
+       clear above line one. */
+    padding: 45vh var(--base-padding-x) 15vh;
+  }
+  #footer-section {
+    padding: 12vw var(--base-padding-x) 8vw;
+    min-height: auto;
+  }
+  #footer-middle-contact,
+  #footer-middle-newsletter {
+    grid-column: 1 / -1;
+  }
+  #footer-middle-contact {
+    margin-bottom: 3em;
+  }
+  /* Restack the contact cells vertically on small screens */
+  .footer-cell-address,
+  .footer-cell-socials,
+  .footer-cell-enquires,
+  .footer-cell-business {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .footer-cell-socials,
+  .footer-cell-enquires,
+  .footer-cell-business {
+    margin-top: 2em;
+  }
+  /* Touch screens have no hover — park the arrows in view: indent the
+     labels 2em so the diagonal arrows sit flush with the column edge. */
+  #footer-contact-socials {
+    overflow: visible;
+    line-height: 1.45;
+  }
+  #footer-contact-socials a {
+    padding: 0.34em 0 0.34em 2em;
+  }
+  #footer-newsletter-header {
+    font-size: 2.375em;
+  }
+  #footer-bottom {
+    margin-top: 12vw;
+    row-gap: 2em;
+  }
+  #footer-bottom-copyright,
+  #footer-bottom-labs,
+  #footer-bottom-tagline {
+    grid-column: 1 / span 6;
+  }
+  #scroll-nav-next {
+    position: relative;
+    right: auto;
+    top: auto;
+    margin-top: 1em;
+    min-width: 0;
+    width: 100%;
+  }
+  #scroll-nav-text {
+    font-size: 9vw;
+  }
+  #scroll-nav-cross-line {
+    display: none;
+  }
+  .projects-page-title {
+    font-size: 20vw;
+  }
+  .projects-count {
+    font-size: 5vw;
+  }
+}
+@media (max-width: 560px) {
+  .hero-title {
+    font-size: 7vw;
+  }
+  .hero-art {
+    min-height: 240px;
+  }
+  .featured-title {
+    font-size: 15vw;
+  }
+  .goal-title {
+    font-size: 12.5vw;
+  }
+  .reel-title {
+    font-size: 20vw;
+  }
+  #footer-newsletter-header {
+    font-size: 2em;
+  }
+}
+
+/* ============================================================
+   HERO — the reference anatomy, now a ScrollExpand stage:
+   · the section is the expansion track; the sticky stage holds
+     · the backdrop grid (title row + invisible panel anchor +
+       bottom registration strip) — the exact captured geometry
+     · the frame — the dark rounded canvas (nebula + jacks +
+       wordmark) clipped to the anchor's rect at rest, expanding
+       to full bleed as the page scrolls, then veiled into the
+     canvas color so the white section blends in seamlessly.
+   · The engine exposes --se-o (openness 0-1) and --se-rest-*
+     (measured resting rect) on the stage; the title, strip,
+     wordmark and crosses choreograph themselves in pure CSS.
+   ============================================================ */
+
+#home-hero {
+  position: relative;
+  cursor: crosshair; /* reference computed style */
+}
+
+/* The ScrollExpand host — the track owns the height (JS sets the exact
+   runway; the calc is the pre-hydration fallback). */
+.home-hero-se {
+  height: auto;
+}
+.home-hero-se .scroll-expand__track {
+  height: calc(190svh); /* 1 + 0.85 expand + 0.05 hold */
+}
+
+/* The frame — the dark rounded canvas. Its entrance is the window-open
+   reveal (the WindowGrid treatment, driven by GSAP in Hero): the panel
+   starts as a small window pinned to the resting panel's bottom-left
+   corner and opens up and across into the full frame over 1.4s, while
+   the media inside is counter-scaled — it holds still, settling from
+   112% to 100%. The transform-origin below tracks the engine's
+   measured resting rect (--se-rest-* lengths, inherited from the
+   stage) so the window is anchored to the panel's own corner, not the
+   stage's. The panel is held hidden (opacity 0) until the entrance
+   plays — JS draws the shut window on mount and opens it 1.5s after
+   the curtain lifts (the page's entry order: nav → headline → panel).
+   Reduced motion keeps a plain CSS fade. */
+.home-hero-frame {
+  background: #08080f;
+  cursor: pointer;
+  transform-origin: var(--se-rest-left, 5vw)
+    calc(var(--se-rest-top, 30svh) + var(--se-rest-h, 58svh));
+  opacity: 0;
+  will-change: clip-path, transform;
+}
+/* The media's counter-scale layer — the window reveal's content: it
+   spans the stage exactly (the frame's children keep their geometry)
+   and scales from the same resting-panel corner as the frame above,
+   so the lattice and the crew hold still while the window opens. */
+.hero-window-content {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transform-origin: var(--se-rest-left, 5vw)
+    calc(var(--se-rest-top, 30svh) + var(--se-rest-h, 58svh));
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-frame {
+    animation: hero-frame-fade 0.7s ease-out 0.05s both;
+    animation-play-state: running;
+  }
+  @keyframes hero-frame-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Click-to-reel — the whole frame stays the play button. */
+.hero-frame-click {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.hero-frame-click:focus-visible {
+  outline: 2px solid var(--color-dx-accent);
+  outline-offset: -4px;
+}
+
+/* The resting panel's shadow — mirrors the anchor rect (the engine publishes
+   it as --se-rest-* lengths) with a plain box-shadow; fades as it opens. */
+.home-hero-panel-shadow {
+  position: absolute;
+  left: var(--se-rest-left, 5vw);
+  top: var(--se-rest-top, 30svh);
+  width: var(--se-rest-w, 90vw);
+  height: var(--se-rest-h, 58svh);
+  border-radius: clamp(16px, 1.25vw, 24px);
+  box-shadow: 0 30px 80px rgb(10 10 12 / 0.16);
+  opacity: clamp(0, calc(1 - var(--se-o, 0) / 0.35), 1);
+  pointer-events: none;
+  /* Never visible before the panel's own deal-in beat (one element at a
+     time — the shadow belongs to the frame's entrance, not its own). */
+  animation: home-hero-shadow-in 0.9s ease-out 1.7s both;
+  animation-play-state: paused;
+}
+#home-hero.is-go .home-hero-panel-shadow {
+  animation-play-state: running;
+}
+@keyframes home-hero-shadow-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-panel-shadow {
+    animation: none;
+  }
+}
+
+/* The backdrop — the reference 12-column grid (title band + visual band),
+   reparented onto the sticky stage. Pointer-transparent except the title
+   and the cue (they keep their hover choreography). */
+#home-hero .scroll-expand__backdrop {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 2.222vw; /* 38.4 / 1728 inner */
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  /* The top band shares the fixed nav's EXACT geometry — the same pushed-up
+     top padding (--nav-top) and a first row as tall as the nav's own pill
+     band, so the role line centers on the very axis the logo and the
+     buttons center on: one continuous header line, blended. */
+  padding: var(--nav-top) var(--base-padding-x) clamp(44px, 5.49vh, 50px);
+}
+
+/* The anchor — an invisible box in the old panel slot; the engine measures
+   it and clips the resting frame to exactly this rect. */
+.home-hero-anchor {
+  grid-column: 1 / span 12;
+  grid-row: 2;
+  /* The breathing gap — generous space between the header band (the role
+     line on the logo/buttons axis) and the hero image, so the two never
+     crowd each other. */
+  margin-top: clamp(34px, 7.5vh, 76px);
+  min-height: 0;
+  border-radius: clamp(16px, 1.25vw, 24px);
+}
+
+/* Title — the role line: ONE masked statement centered inside a band the
+   exact height of the nav's pill row, starting at the same pushed-up top
+   padding the fixed header uses — so the statement's centerline IS the
+   logo's and the buttons' centerline (one blended header axis). Small,
+   near-regular, one shade lighter than the ink. Lifts away on the RAW
+   runway progress (--se-p — the hero elements fade up as soon as
+   scrolling begins, while the box itself still holds open waiting for
+   the crew to hop out). The line is one VariableProximity display (the
+   .hp-line span): the letters rest at Aeonik 400 and step up through
+   the installed weights under the cursor, tinting to brand blue. */
+#home-hero-title {
+  grid-column: 4 / span 6;
+  grid-row: 1;
+  align-self: start;
+  height: var(--nav-band-h);
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-display);
+  /* Desktop — the quiet register (guideline: a secondary role statement at
+     ~1.1% of the 1920 canvas, one notch under the pill type so the header
+     reads as one voice); tablet/mobile bumps it up for readability). */
+  font-size: clamp(0.92rem, 0.62vw + 0.62rem, 1.32rem);
+  font-weight: 400;
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+  color: #565a6b; /* a step lighter than ink — reads as secondary type */
+  pointer-events: auto;
+  translate: 0 calc(var(--se-p, 0) * -4svh);
+  opacity: clamp(0, calc(1 - var(--se-p, 0) / 0.16), 1);
+  will-change: transform, opacity;
+}
+#home-hero-title .line {
+  display: block;
+  position: relative;
+  width: 100%;
+  overflow: hidden; /* the entrance mask */
+}
+/* The rising inner — the masked line-entrance carrier. */
+#home-hero-title .line-in {
+  display: block;
+  will-change: transform, opacity;
+}
+/* The proximity display — Aeonik (the static faces; the component snaps
+   the wght level to the installed weights per letter). */
+.hp-line {
+  font-family: var(--font-display);
+}
+
+/* The hero image — the ripple water surface fills the whole stage; the
+   resting clip shows the panel's slice of it. Swells gently as the frame
+   shrinks away (the SHRINK runway). */
+.hero-visual-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  scale: calc(1 + var(--se-o, 0) * 0.14);
+  will-change: transform;
+}
+.hero-visual-bg canvas,
+.hero-visual-bg > div {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The 3D agent field — the crew floating in the hero canvas. A
+   transparent WebGL layer between the ripple surface (z-0) and the
+   wordmark (z-10); it never takes pointer events, so the frame stays
+   click-to-reel (hover is tracked window-level by the component).
+   No wrapper entrance — the crew pops awake through their OWN entry
+   springs inside the canvas (see critter-field-3d), exactly the way
+   they always loaded. */
+.hero-agent-field {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.hero-agent-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-visual-word {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 2vw 3.4vh 2vw;
+  pointer-events: none;
+  /* Rides the resting panel's bottom edge (--se-rest-bottom) and settles to
+     the stage floor as the frame opens. */
+  bottom: calc(var(--se-rest-bottom, 12svh) * (1 - var(--se-o, 0)));
+}
+.hero-wordmark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: min(7vw, 14vh);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: #fff;
+  transform-origin: 50% 50%;
+  translate: 0 calc(var(--se-o, 0) * -9svh);
+  opacity: clamp(0, calc(1 - (var(--se-o, 0) - 0.5) / 0.32), 1);
+  will-change: transform, opacity;
+}
+/* The wordmark's proximity display — Inter variable, same treatment as
+   the title: the letters swell through the weight axis under the cursor. */
+.hp-wordmark {
+  font-family: var(--font-inter-var), var(--font-display);
+}
+.hero-wordmark-reg {
+  font-size: 0.2em;
+  line-height: 1;
+  color: var(--color-dx-accent);
+  position: relative;
+  top: -2.7em;
+  margin-left: 0.22em;
+}
+
+/* Bottom strip — reference: #home-hero-scroll-container, absolute, spanning
+   the padded width, 50px tall, overflow hidden. Cross centers sit at
+   9.59 / 576 / 1152 / 1718.4 px of the 1728px inner width — the thirds,
+   with the outer marks flush to the page margins (5.5% / 35% / 65% / 94.5%
+   of the full viewport at 1920). Dissolves as the expansion begins. */
+#home-hero-scroll-container {
+  position: absolute;
+  left: var(--base-padding-x);
+  right: var(--base-padding-x);
+  bottom: 0;
+  height: clamp(44px, 5.49vh, 50px);
+  overflow: hidden;
+  /* The scroll prompt melts away as the expansion begins — it fades
+     AND blurs out (the gradual-blur language) as it scrolls off. Keyed
+     to the RAW progress: the cue is the first thing to leave. */
+  opacity: clamp(0, calc(1 - var(--se-p, 0) / 0.2), 1);
+  filter: blur(calc(var(--se-p, 0) * 48px));
+  will-change: opacity, filter;
+}
+/* The strip's own entrance (after the headline settles) — paused until
+   the curtain finishes (the section's .is-go), so the strip arrives with
+   the rest of the gated choreography, not under the panels. */
+.home-hero-strip-in {
+  animation: home-hero-strip-in 0.8s ease-out 1.2s both;
+  animation-play-state: paused;
+}
+#home-hero.is-go .home-hero-strip-in {
+  animation-play-state: running;
+}
+@keyframes home-hero-strip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-strip-in {
+    animation-duration: 0.3s;
+    animation-delay: 0.2s;
+    animation-play-state: running;
+  }
+}
+#home-hero-scroll-container-crosses {
+  position: absolute;
+  inset: 0;
+}
+.home-hero-scroll-container-cross {
+  position: absolute;
+  top: 50%;
+  width: clamp(14px, 1vw, 19.2px); /* 19.1875px @ 1920 */
+  height: clamp(14px, 1vw, 19.2px);
+  translate: -50% -50%;
+  /* The reference capture shows the crosses resting at rotate(180deg) —
+     they spin a further 1.5 turns as the hero expands away. */
+  rotate: calc(180deg + var(--se-o, 0) * 540deg);
+  will-change: transform;
+}
+.home-hero-scroll-container-cross:nth-child(1) {
+  left: 0.555%;
+}
+.home-hero-scroll-container-cross:nth-child(2) {
+  left: 33.333%;
+}
+.home-hero-scroll-container-cross:nth-child(3) {
+  left: 66.667%;
+}
+.home-hero-scroll-container-cross:nth-child(4) {
+  left: 99.445%;
+}
+.home-hero-scroll-container-cross::before,
+.home-hero-scroll-container-cross::after {
+  content: "";
+  position: absolute;
+  background: rgb(10 10 12 / 0.85);
+}
+.home-hero-scroll-container-cross::before {
+  left: 50%;
+  top: 0;
+  width: 1.5px;
+  height: 100%;
+  translate: -50% 0;
+}
+.home-hero-scroll-container-cross::after {
+  top: 50%;
+  left: 0;
+  height: 1.5px;
+  width: 100%;
+  translate: 0 -50%;
+}
+
+/* "scroll to explore" — reference: absolutely centered (top 25px / left
+   864px + translate(-50%,-50%) of the 1728×50 strip). Typeset exactly
+   like the header's pills (the site-wide 16.8px uppercase standard —
+   same size, same tracking, same weight as LET'S TALK and MENU). */
+#home-hero-scroll {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-size: 16.8px; /* the pill standard — matches LET'S TALK / MENU */
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgb(10 10 12 / 0.85);
+}
+#home-hero-scroll .word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 812px) {
+  .agentic-pill { font-size: 0.745rem; }
+}
+
+/* ---- Tablet + mobile hero restructure (≤1023px) ----
+   The statement, anchor panel and strip push DOWN beneath the fixed nav
+   bar so nothing overlaps. */
+@media (max-width: 1023px) {
+  #home-hero .scroll-expand__backdrop {
+    /* push the grid below the fixed nav bar */
+    padding-top: clamp(96px, 13vh, 120px);
+  }
+  #home-hero-title {
+    grid-column: 1 / span 12;
+    align-self: start;
+    margin-top: 0;
+    padding-bottom: 0;
+    /* Below the shared-axis treatment: the statement gets its own row
+       under the nav, so the band height releases to the text's own
+       line box (the role line may wrap on narrow screens). */
+    height: auto;
+    display: block;
+  }
+  .home-hero-anchor {
+    margin-top: clamp(20px, 4vh, 40px);
+  }
+}
+
+@media (max-width: 812px) {
+  #home-hero-title {
+    /* Mobile/tablet — comfortably readable (guideline: the role statement
+       at ~4.4–4.8vw, ≥17px on a 390px phone) — the single line wraps to a
+       tight two-step under the logo band on the narrowest screens. */
+    font-size: clamp(1.06rem, 4.5vw, 1.42rem);
+    line-height: 1.3;
+  }
+  .hero-wordmark {
+    font-size: min(8.4vw, 10.5vh);
+  }
+  #home-hero-scroll-container {
+    height: 6vh;
+    min-height: 52px;
+  }
+  /* only the outer registration marks survive on narrow screens — the inner
+     pair would strike through the centered cue text */
+  #home-hero-scroll-container-crosses
+    .home-hero-scroll-container-cross:nth-child(2),
+  #home-hero-scroll-container-crosses
+    .home-hero-scroll-container-cross:nth-child(3) {
+    display: none;
+  }
+}
+
+/* Two-act page transition — five seamless column panels that lift away with
+   a skew-settle, each carrying a 1px top-edge highlight. Left/width come from
+   inline styles (20% columns, +1px overlap to stay seamless). */
+.transition-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #0b0b12;
+  will-change: transform;
+}
+.transition-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+@media (max-width: 812px) {
+  .agentic-pill { font-size: 0.745rem; }
+}
+
+/* ==========================================================================
+   Home v2 sections — ReelIntro / BroughtToLife / RedReel /
+   ImmersiveStatement device / SelectedWork tilt / marquee
+   ========================================================================== */
+
+/* ---- ReelIntro: statement + jacks card -------------------------------- */
+.reelintro {
+  position: relative; /* useScroll target — must be non-static */
+  /* Tight top padding — the statement must arrive almost immediately after
+     the hero's white veil releases, so the section-to-section handoff reads
+     as one continuous choreography. */
+  padding: clamp(3.5rem, 7vw, 8rem) var(--base-padding-x) 10vw;
+}
+.reelintro-statement-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+}
+/* The ParallaxLayer's moving wrapper (the `will-change-transform` div)
+   is the grid's direct child — IT takes the placement; the headline then
+   fills it. (Targeting the h2 itself does nothing: it sits inside the
+   wrapper, out of the grid's reach — the bug that squeezed the statement
+   into a one-column slot.) */
+.reelintro-statement-grid > div {
+  grid-column: 2 / span 10;
+}
+.reelintro-statement {
+  /* The statement spans across the page — centered and filled, the
+     lines balancing across the full measure. */
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.4rem, 2.3vw, 2.5rem);
+  line-height: 1.16;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.reelintro-grid {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(2.4rem, 5vh, 4.5rem);
+}
+.reelintro-cardwrap {
+  position: relative;
+  width: min(62vw, 1190px);
+  will-change: transform;
+}
+/* THE CARD'S OWN BORDER BEAM — one slow comet of brand light circling
+   the terminal (calm: a full lap takes 10s), painted as a thin ring
+   just outside the card's radius. The inner conic beams on the crew
+   avatars are slower too — the whole surface lingers now. */
+@property --reel-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.reelintro-cardwrap::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 15.5px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--reel-beam-angle),
+    transparent 0deg,
+    transparent 285deg,
+    rgb(56 132 252 / 0.95) 330deg,
+    #1a2ffb 352deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: reel-beam-lap 10s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes reel-beam-lap {
+  to {
+    --reel-beam-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reelintro-cardwrap::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+.reelintro-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b0b12;
+  cursor: pointer;
+  isolation: isolate;
+  box-shadow: 0 30px 80px rgb(10 10 12 / 0.16);
+}
+@media (max-width: 1023px) {
+  /* The full-terminal register — the card drops its desktop 16:9 crop
+     and lets the TeamTerminal lay out at its natural height, so the
+     window chrome, crew rail, conversation and status bar are ALL
+     visible on tablets and phones (nothing cropped). */
+  .reelintro-cardwrap {
+    width: 100%;
+  }
+  .reelintro-card {
+    aspect-ratio: auto;
+    height: auto;
+  }
+}
+
+/* ---- BroughtToLife: headline band + the terminal panel ------------------- */
+
+/* The headline band — the display heading inset from the page's left
+   margin (the iterated layout's quieter register, ~12vw from the edge),
+   the pitch paragraph balancing it on the right. */
+.btl-band {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4vw;
+  padding: 0 var(--base-padding-x);
+}
+.btl-title {
+  /* 11.9vw from the page edge = the section padding (≈5vw) + this inset —
+     the measured design register */
+  margin: 0 0 0 clamp(0px, 6.9vw, 148px);
+  font-size: clamp(2.4rem, 5.5vw, 6.7rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  font-weight: 400;
+  flex: none;
+}
+.btl-line {
+  display: block;
+}
+.btl-para-wrap {
+  /* The staggered editorial register — the paragraph starts BELOW the
+     two-line heading's baseline band, down-and-right (the measured design:
+     its top ≈ heading bottom + 30px, left edge ≈ 51% of the page). */
+  flex: none;
+  width: min(37vw, 46ch);
+  margin: clamp(120px, 14vw, 270px) clamp(0px, 7vw, 150px) 0 0;
+}
+.btl-para {
+  max-width: 46rem;
+  font-size: clamp(1.15rem, 1.5vw, 1.9rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--color-dx-fg);
+}
+
+/* The terminal panel piece — centers the flat ModelLab console slab in
+   the section's lower band with generous breathing room. */
+.btl-panel-piece {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(3rem, 7vh, 6rem);
+  padding: 0 var(--base-padding-x) clamp(2rem, 5vh, 4rem);
+}
+.btl-panel-piece > .pf-piece-inner,
+.btl-panel-piece > .scroll-reveal-text,
+.btl-panel-piece .wr-pane,
+.btl-panel-piece .wr-content {
+  display: block;
+  width: 100%;
+}
+.btl-panel {
+  position: relative;
+  /* Scaled up to the AgentIDE's own measure — the arena and the agent
+     terminal read as the same stage column: the same 1240 cap filling
+     the same base padding, so both frames are identically wide at
+     every viewport. The aspect carries the height — the wider board
+     gives the provider cards the room to breathe. A flat
+     terminal-dark slab: no gradient wash, no stroke — the ink, the
+     deep soft shadow and the cards' own beams carry the whole edge. */
+  width: min(100%, 1240px);
+  margin-inline: auto;
+  aspect-ratio: 16 / 11.6;
+  border-radius: clamp(18px, 1.4vw, 28px);
+  overflow: hidden;
+  border: none;
+  background: #0a0b10;
+  box-shadow: 0 34px 90px rgb(10 10 18 / 0.22);
+}
+@media (max-width: 812px) {
+  .btl-band {
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .btl-title {
+    margin-left: 0;
+    font-size: clamp(2.4rem, 11.5vw, 4rem);
+  }
+  .btl-para-wrap {
+    width: 100%;
+    margin-top: 0;
+    margin-right: 0;
+  }
+}
+/* The ModelLab window — the console's own container: the ModelLab's
+   inner window fills it edge to edge (no nested frame — the panel IS
+   the window frame) and the arena's type scales with the container
+   (cqw). */
+.btl-panel-window {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: #0a0b10;
+  container-type: inline-size;
+}
+.btl-panel-window .ml-window {
+  inset: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.btl-panel-window .ml-head {
+  height: clamp(30px, 4cqw, 48px);
+}
+.btl-panel-window .ml-dots i {
+  width: clamp(6px, 0.8cqw, 10px);
+  height: clamp(6px, 0.8cqw, 10px);
+}
+.btl-panel-window .ml-title {
+  font-size: clamp(9px, 1.15cqw, 15px);
+}
+.btl-panel-window .ml-badge {
+  font-size: clamp(8px, 1cqw, 13px);
+}
+/* The phone register — the absolute-positioned stage chain turns
+   relative so the four stacked blocks size themselves: the board
+   grows as tall as its live content, every card fully readable.
+   (Deliberately AFTER the desktop overrides so the cascade wins.) */
+@media (max-width: 812px) {
+  .btl-panel {
+    width: 100%;
+    aspect-ratio: auto;
+    height: auto;
+  }
+  .btl-panel-window {
+    position: relative;
+    inset: auto;
+    border-radius: 0;
+  }
+  .btl-panel-window .model-lab {
+    position: relative;
+  }
+  .btl-panel-window .ml-window {
+    position: relative;
+    inset: auto;
+  }
+  .btl-panel-window .ma-body {
+    padding: 14px;
+  }
+  .btl-panel-window .ma-grid {
+    grid-auto-rows: auto;
+  }
+  .btl-panel-window .ma-card {
+    gap: 8px;
+    padding: 14px;
+  }
+}
+
+/* ---- ProcessDeal: the pipeline dealt on the wind -------------------------
+   The CardDeal stage paints the night sheet, the rising blue bloom and the
+   lavender foot; the five process cards land into a 3+2 grid. All scroll
+   scrubbing (--p / --form / --pan) is owned by the card-deal engine. */
+.processdeal {
+  position: relative;
+}
+
+/* The shared deal entrance — rise 28px + fade on the deal curve. Redefined
+   inside the media query so reduced-motion users get a pure fade. */
+@keyframes dx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes dx-rise {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* The night sheet — the site's rounded dark canvas sliding over the
+   lavender page (body itself flips dark through the dark-zone registry). */
+.pd-night {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 118%, #10142e 0%, transparent 55%),
+    #0b0b12;
+  border-radius: clamp(14px, 1.6vw, 26px);
+}
+
+/* The bloom — rises from below in the site blue as the cards land. */
+.pd-bloom {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.6vw, 26px);
+  pointer-events: none;
+}
+.pd-bloom-core {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 110svh;
+  opacity: calc(0.08 + var(--form) * 0.92);
+  translate: 0 calc((1 - var(--form)) * 18svh);
+  background: radial-gradient(
+    55% 62% at 50% 100%,
+    #dfe7ff 0%,
+    #9db4ff 14%,
+    #4d6dff 30%,
+    #1a2ffb 46%,
+    #0c1c8f 64%,
+    #08104a 82%,
+    transparent 96%
+  );
+}
+
+/* The foot — the night dissolves back to the white canvas so the
+   hand-off into the next section reads as one continuous page. */
+.pd-foot {
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(14px, 1.6vw, 26px);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0) 62%,
+    rgb(255 255 255 / 0.08) 78%,
+    rgb(255 255 255 / 0.45) 90%,
+    #ffffff 100%
+  );
+  opacity: clamp(0, (var(--form) - 0.6) * 2.5, 1);
+}
+
+/* The headline — rises in on load, then lifts, blurs and fades as the
+   first card starts to come up (scrubbed by --p inline in the component). */
+.pd-head {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px 6svh;
+  text-align: center;
+  pointer-events: none;
+  color: #fff;
+}
+.pd-head-rise {
+  animation: dx-rise 1.15s var(--ease-dx) 0.15s both;
+}
+.pd-kicker {
+  margin: 0 0 2.6svh;
+  font-family: var(--font-plexmono), ui-monospace, monospace;
+  font-size: clamp(0.58rem, 0.82vw, 0.78rem);
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  color: rgb(255 255 255 / 0.66);
+}
+.pd-title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.4vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.pd-title-line {
+  display: block;
+  text-wrap: balance;
+}
+.pd-title-dim {
+  color: rgb(255 255 255 / 0.55);
+}
+
+/* The signature — once every card is down, the promise fades in on the
+   lavender foot band. */
+.pd-sig {
+  position: absolute;
+  left: 50%;
+  bottom: 3.4svh;
+  translate: -50% 0;
+  z-index: 1;
+  margin: 0;
+  width: max-content;
+  max-width: 92vw;
+  text-align: center;
+  font-family: var(--font-plexmono), ui-monospace, monospace;
+  font-size: clamp(0.56rem, 0.76vw, 0.72rem);
+  letter-spacing: 0.32em;
+  color: rgb(10 10 12 / 0.62);
+  opacity: clamp(0, (var(--form) - 0.88) * 7, 1);
+  pointer-events: none;
+}
+
+/* The card face — plain: the site's raised surface; filled with the light:
+   re-inked white-on-blue through --deal-* (set by the card-deal engine).
+   Sized in cqw — the card itself is the container. */
+.pd-face {
+  width: 100%;
+  height: 100%;
+  background: var(--deal-bg, #f4f5fa);
+  color: var(--deal-ink, #0a0a0c);
+  container-type: size;
+  box-shadow: inset 0 0 0 1px rgb(10 10 12 / 0.07);
+}
+.pd-face-in {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6.5cqw;
+}
+.pd-face-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pd-face-index {
+  font-family: var(--font-plexmono), ui-monospace, monospace;
+  font-size: 3cqw;
+  letter-spacing: 0.2em;
+  color: var(--deal-mute, #74778d);
+}
+.pd-face-star {
+  font-size: 3.4cqw;
+  line-height: 1;
+  color: var(--deal-mute, #74778d);
+}
+.pd-face-main {
+  margin-top: auto;
+}
+.pd-face-title {
+  display: block;
+  font-size: 8cqw;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+  max-width: 96%;
+  text-wrap: balance;
+}
+.pd-face-line {
+  display: block;
+  margin-top: 2.8cqw;
+  max-width: 72%;
+  font-size: 3.8cqw;
+  line-height: 1.32;
+  color: var(--deal-mute, #74778d);
+}
+.pd-face-chips {
+  margin-top: 3.4cqw;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6cqw;
+}
+.pd-face-chip {
+  font-family: var(--font-plexmono), ui-monospace, monospace;
+  font-size: 2.6cqw;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 1.4cqw 2.8cqw;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--deal-ink, #0a0a0c) 16%, transparent);
+  color: var(--deal-mute, #74778d);
+  white-space: nowrap;
+}
+
+/* ---- ProcessStack: the process deck on a living white sheet -------------
+   The StepStack stage paints a liquid white sheet (a GridDistortion silk
+   texture grounded by a cool tint), the blue bloom the cards fill with, the
+   canvas foot, the release wash and the scroll-scrubbed headline. All
+   scrubbing (--p, which runs slightly negative while the panel slides in
+   over the previous section) is owned by the step-stack engine. */
+.processstack {
+  position: relative;
+}
+.ps-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.6vw, 26px);
+  background: #fdfdff;
+}
+.ps-sheet .distortion-container {
+  position: absolute;
+  inset: 0;
+}
+/* The tint grounds the silk texture into the white sheet: the leading edge
+   whitens so entry reads liquid, faint cool bands give the deck air, and a
+   blue hint pools at the bottom where the bloom rises. */
+.ps-sheet-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 118%, rgb(26 47 251 / 0.06) 0%, transparent 55%),
+    linear-gradient(
+      180deg,
+      rgb(253 253 255 / 0.85) 0%,
+      rgb(253 253 255 / 0) 4.5%,
+      rgb(244 246 252 / 0.3) 26%,
+      rgb(253 253 255 / 0.08) 52%,
+      rgb(243 246 252 / 0.26) 82%,
+      rgb(238 241 249 / 0.4) 100%
+    );
+}
+/* The bloom — the light the cards fill with, pooling at the sheet's foot
+   and rising as the steps land (scrubbed by --p). Airy on white: a blue
+   haze, never a wall. */
+.ps-bloom {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.6vw, 26px);
+  pointer-events: none;
+}
+.ps-bloom-core {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 110svh;
+  opacity: calc(0.05 + clamp(0, (var(--p) - 0.12) * 1.15, 1) * 0.27);
+  translate: 0 calc((1 - clamp(0, (var(--p) - 0.12) * 1.15, 1)) * 16svh);
+  background: radial-gradient(
+    55% 62% at 50% 100%,
+    #ffffff 0%,
+    #e6ecff 16%,
+    #b3c3ff 36%,
+    #7791ff 56%,
+    #3b54ff 74%,
+    #1a2ffb 88%,
+    transparent 98%
+  );
+}
+/* The foot — the sheet dissolves toward the page canvas on the last stretch
+   of the pin, so the melt into whatever follows has already begun. */
+.ps-foot {
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(14px, 1.6vw, 26px);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0) 55%,
+    rgb(255 255 255 / 0.3) 78%,
+    rgb(255 255 255 / 0.65) 100%
+  );
+  opacity: clamp(0, (var(--p) - 0.9) * 14, 1);
+}
+/* The release — the final wash: the whole stage melts into the page canvas
+   right as the pin releases, so the next section arrives over pure canvas.
+   Sits above the deck so nothing peeks through the melt. */
+.ps-release {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: clamp(14px, 1.6vw, 26px);
+  pointer-events: none;
+  background: var(--color-canvas);
+  opacity: clamp(0, (var(--p) - 0.955) * 20, 1);
+}
+/* The headline — scrubs in while the panel is still sliding in over the
+   previous section (--p runs slightly negative there), then lifts, blurs
+   and fades as the first card lands (the exit is scrubbed by --p inline in
+   the component). No z-index: it paints under the marquee and the deck, so
+   a card can never slide behind the fading headline. Sits high so the
+   resting state reads headline above, giant line through the middle. */
+.ps-head {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 15svh 20px 0;
+  text-align: center;
+  pointer-events: none;
+  color: #0a0a0c;
+}
+.ps-head-rise {
+  opacity: clamp(0, (var(--p) + 0.185) * 11, 1);
+  translate: 0 calc((1 - clamp(0, (var(--p) + 0.185) * 11, 1)) * 5svh);
+  filter: blur(calc((1 - clamp(0, (var(--p) + 0.185) * 11, 1)) * 6px));
+}
+.ps-kicker {
+  margin: 0 0 2.6svh;
+  font-family: var(--font-plexmono), ui-monospace, monospace;
+  font-size: clamp(0.58rem, 0.82vw, 0.78rem);
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  color: rgb(10 10 12 / 0.52);
+}
+.ps-title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.4vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.ps-title-line {
+  display: block;
+  text-wrap: balance;
+}
+.ps-title-dim {
+  color: rgb(10 10 12 / 0.42);
+}
+/* The signature — once every step is down, the promise fades in on the
+   melting foot band, in the ink it will end up on. */
+.ps-sig {
+  position: absolute;
+  left: 50%;
+  bottom: 3.4svh;
+  translate: -50% 0;
+  margin: 0;
+  width: max-content;
+  max-width: 92vw;
+  text-align: center;
+  font-family: var(--font-plexmono), ui-monospace, monospace;
+  font-size: clamp(0.56rem, 0.76vw, 0.72rem);
+  letter-spacing: 0.32em;
+  color: rgb(10 10 12 / 0.62);
+  opacity: clamp(0, (var(--p) - 0.87) * 14, 1);
+  pointer-events: none;
+}
+/* The giant line sliding behind the deck. */
+.ps-marquee {
+  font-size: clamp(4.6rem, 12vw, 12rem);
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: rgb(10 10 14 / 0.85);
+}
+/* The card face — plain: the site's raised white surface; filled with the
+   light: re-inked white-on-blue through --step-* (set by the step-stack
+   engine). Sized in cqw — the card itself is the container. */
+.ps-face {
+  width: 100%;
+  height: 100%;
+  background: var(--step-bg, #ffffff);
+  color: var(--step-ink, #0a0a0c);
+  container-type: size;
+  box-shadow: inset 0 0 0 1px rgb(10 10 12 / 0.07);
+}
+.ps-face-in {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 8.5cqw 8cqw 7cqw;
+}
+.ps-face-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.ps-face-index {
+  font-size: 24cqw;
+  line-height: 0.82;
+  font-weight: 300;
+  letter-spacing: -0.06em;
+  color: var(--step-accent, #1a2ffb);
+}
+.ps-face-star {
+  font-size: 5cqw;
+  line-height: 1;
+  color: var(--step-accent, #1a2ffb);
+}
+.ps-face-main {
+  margin-top: auto;
+}
+.ps-face-title {
+  display: block;
+  font-size: 8.4cqw;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  max-width: 96%;
+  text-wrap: balance;
+}
+.ps-face-line {
+  display: block;
+  margin-top: 3cqw;
+  max-width: 88%;
+  font-size: 4.2cqw;
+  line-height: 1.38;
+  color: var(--step-mute, #74778d);
+}
+.ps-face-chips {
+  margin-top: 4.6cqw;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6cqw;
+}
+.ps-face-chip {
+  font-family: var(--font-plexmono), ui-monospace, monospace;
+  font-size: 2.9cqw;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 1.3cqw 2.7cqw;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--step-ink, #0a0a0c) 16%, transparent);
+  color: var(--step-mute, #74778d);
+  white-space: nowrap;
+}
+.ps-face-dots {
+  margin-top: 5.4cqw;
+  display: flex;
+  gap: 1.7cqw;
+}
+.ps-face-dot {
+  height: 1.1cqw;
+  flex: 1;
+  border-radius: 99px;
+  transition: background 0.4s;
+}
+
+@media (max-width: 640px) {
+  .ps-face-line {
+    max-width: 100%;
+  }
+  .ps-face-chip {
+    font-size: 2.4cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-head-rise {
+    opacity: 1;
+    translate: none;
+    filter: none;
+  }
+}
+
+/* ---- DotFieldBackground: the site's living background ------------------------
+   A fixed WebGL2 canvas parked behind every section (z -1: above the body's
+   own white, below all content) rendering the DotField lattice — brand
+   blue→purple dots printed as ink on the full-white canvas (lightMode),
+   flipping to glowing dye through the dark zones. The cursor's lens gathers
+   and bulges the dots anywhere on the page, presses look deeper, a slow
+   wave drifts and a few dots twinkle. Theme swaps melt through a short
+   opacity dip so the ink re-interpretation reads as a dissolve, never a
+   snap. */
+.dot-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.dot-bg.is-dipping {
+  opacity: 0;
+}
+
+/* ---- The site thread — ONE continuous stroke path ------------------------
+   A single SVG layer spanning the whole document inside <main>, painted
+   above the dotted page background (later in DOM order at the same
+   z-index) and below EVERY piece of content: negative z-index children
+   paint beneath all in-flow section content, so the thread runs under
+   every element and only ever shows in the whitespace. */
+.site-thread {
+  z-index: -1;
+}
+.site-thread svg {
+  display: block;
+}
+
+/* ---- ImmersiveStatement: the workflow folders -----------------------------
+   The glass-folder showcase (research → frontend → backend → quality →
+   ship) lives in home/workflow-folders.css; this block only guards the
+   breathing room after the title — the section's own bottom padding
+   (14vw) is the space to the next section. */
+.goal .wf-wrap {
+  margin-top: max(6vw, 64px);
+}
+
+
+/* ---- AgenticLoop — the metallic tool-totem scroll story ------------------
+   A three-phase runway: the resting card (the white workflow card, the
+   copy centered inside it) expands into the full dark tunnel, plays the
+   seven beats, then contracts back (the reverse expand) before releasing
+   into the finale. --ag-o is the live openness (0 = card, 1 = full
+   bleed); --ag-closing flips on in the contract phase so the closing
+   caption only ever appears on the way out. */
+.agentic-journey {
+  position: relative;
+  height: 900vh;
+}
+.agentic-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  /* dvh — the tunnel always covers the WHOLE screen on mobile: the
+     dynamic viewport tracks the collapsing address bar, so no light
+     strip can ever bare itself under the corridor. */
+  height: 100dvh;
+  overflow: hidden;
+  /* Openness defaults to REST (0) — the white card — until the runway
+     scrolls; the handler keeps it live from there. --ag-slide is the
+     contract phase's parallax exit (0 → 1 through PH_CONTRACT..1). */
+  --ag-o: 0;
+  --ag-closing: 0;
+  --ag-slide: 0;
+}
+/* The stage wrapper — the reveal piece carrying the whole resting card
+   (shadow + hairline + frame). Absolute so the sticky geometry is
+   untouched; the fade-up entrance plays once as the section arrives.
+   The PARALLAX EXIT — through the contract phase (--ag-slide, driven by
+   the section) the whole stage rides up ahead of the scroll, so the
+   zoom-out finishes with the card sliding up and away: the liquid
+   release into the finale. */
+.agentic-stage {
+  position: absolute;
+  inset: 0;
+  translate: 0 calc(var(--ag-slide, 0) * -13svh);
+  will-change: translate;
+}
+/* The resting-card shadow — a plain box-shadow mirror of the frame's rest
+   rect (a filter on the frame itself would tax the WebGL canvases inside).
+   Fades out as the frame opens. On the way back out it does NOT return:
+   the contract phase's parallax exit (--ag-slide) carries the shadow
+   away with the card — once the tunnel has scrolled out and the image
+   is scaled back at rest, the shadow is gone. It only ever comes back
+   if the visitor scrolls back up into the story. The rect tracks the
+   live rest geometry through the --ag-rest-* vars (set by the section:
+   the centered card on every orientation). */
+.agentic-rest-shadow {
+  position: absolute;
+  left: var(--ag-rest-x, 11%);
+  top: var(--ag-rest-y, 23%);
+  width: var(--ag-rest-w, 78%);
+  height: var(--ag-rest-h, 54%);
+  border-radius: 32px;
+  box-shadow: 0 24px 64px rgb(10 10 18 / 0.14);
+  opacity: calc(clamp(0, calc(1 - var(--ag-o, 1) / 0.35), 1) * (1 - var(--ag-slide, 0)));
+  pointer-events: none;
+}
+/* The resting-card hairline — the white card's thin border, traced at the
+   same rest rect (the frame's clip-path would clip its own border),
+   fading as the frame opens. */
+.agentic-rest-ring {
+  position: absolute;
+  left: var(--ag-rest-x, 11%);
+  top: var(--ag-rest-y, 23%);
+  width: var(--ag-rest-w, 78%);
+  height: var(--ag-rest-h, 54%);
+  border-radius: 32px;
+  border: 1px solid var(--color-dx-line-strong, rgb(10 10 12 / 0.12));
+  background: #fff;
+  opacity: clamp(0, calc(1 - var(--ag-o, 1) / 0.3), 1);
+  pointer-events: none;
+}
+/* The frame — everything inside expands from / contracts into the rest
+   card. The clip-path is driven per-frame by the section progress (the
+   default below mirrors the centered rest rect). At rest the stage is
+   the WHITE card; as it opens the backdrop crossfades into the dark
+   tunnel (see .agentic-bg). */
+.agentic-frame {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  clip-path: inset(23% 11% 23% 11% round 32px);
+  will-change: clip-path;
+}
+/* The closing caption — the contracted final image's content, only ever
+   shown during the contract phase. Ink on the light canvas. The window
+   is tuned to the contract phase's WHITE: the caption only becomes
+   legible once the white card face dominates (ag-o below ~0.42), so the
+   final card never reads dark — when the animation is done, the
+   background is white, always. */
+.agentic-closing {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 0 8%;
+  text-align: center;
+  color: #101018;
+  pointer-events: none;
+  opacity: calc(
+    var(--ag-closing, 0) * clamp(0, calc((0.42 - var(--ag-o, 1)) / 0.22), 1)
+  );
+}
+.agentic-closing-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(16 16 24 / 0.55);
+}
+.agentic-closing-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.4vw, 3rem);
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  /* Tracks the visible frame as it zooms out. */
+  max-width: calc(64% + 30% * var(--ag-o, 0));
+  color: #101018;
+}
+.agentic-bg {
+  position: absolute;
+  inset: 0;
+}
+/* The card face — pure white at rest, melting away as the frame opens.
+   The window is shifted late on purpose: the white HOLDS while the card
+   first zooms (the resting card is a white card through the first third
+   of the expand), and on the contract phase it returns EARLY — the
+   zoom-out lands on white well before the closing caption reads, so the
+   finished state is white, always. */
+.agentic-bg-rest {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: clamp(0, calc(1 - (var(--ag-o, 0) - 0.34) / 0.3), 1);
+}
+/* The living gradient — the resting card's own quiet motion: soft
+   brand-tinted blooms drifting through the white (never static),
+   oversized so the drift never bares an edge. Fades with the rest face
+   as the frame opens; returns with it on the contract. */
+.agentic-bg-motion {
+  position: absolute;
+  inset: -45%;
+  background:
+    radial-gradient(34% 28% at 24% 30%, rgb(26 47 251 / 0.16), transparent 70%),
+    radial-gradient(28% 24% at 76% 22%, rgb(136 50 247 / 0.12), transparent 68%),
+    radial-gradient(32% 26% at 70% 76%, rgb(59 196 232 / 0.12), transparent 70%),
+    radial-gradient(24% 20% at 18% 74%, rgb(26 47 251 / 0.09), transparent 68%);
+  opacity: clamp(0, calc(1 - (var(--ag-o, 0) - 0.24) / 0.28), 1);
+  animation: agentic-drift 26s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes agentic-drift {
+  0%,
+  100% {
+    transform: translate3d(-2%, -1.6%, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(2.4%, 1.8%, 0) scale(1.07);
+  }
+  66% {
+    transform: translate3d(-1.2%, 2.4%, 0) scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agentic-bg-motion {
+    animation: none;
+  }
+}
+/* THE TUNNEL — the exact KaleidoTunnel shader corridor, the section's
+   full background. It arrives as the resting image scales up: the
+   white card face melts away while the corridor crossfades in (the
+   frame's own #fff base sits underneath both, so the blend is a true
+   crossfade — no washes, no gradient veils, no blur bleed over the
+   flight). The walls' tint follows the live beat (see TunnelTint). */
+.agentic-tunnel {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, calc((var(--ag-o, 0) - 0.36) / 0.34), 1);
+}
+/* The live corridor fills the layer edge to edge — full-bleed on every
+   orientation, the canvas resizing with the stage. */
+.agentic-tunnel-live {
+  width: 100%;
+  height: 100%;
+}
+.agentic-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  color: #f2f3f7;
+  pointer-events: none;
+}
+.agentic-counter {
+  position: absolute;
+  top: calc(var(--base-padding-y) + clamp(72px, 11vh, 108px));
+  left: var(--base-padding-x);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: rgb(242 243 247 / 0.8);
+  /* A soft dark lift so the mono reads crisp over the corridor's bright
+     windows — a shadow, never a veil over the tunnel itself. */
+  text-shadow: 0 1px 3px rgb(8 10 24 / 0.65), 0 2px 14px rgb(8 10 24 / 0.5);
+  /* Hidden while the frame is opening/closing — the counter belongs to the
+     beats alone. */
+  opacity: calc(0.72 * clamp(0, calc((var(--ag-o, 0) - 0.6) / 0.3), 1));
+}
+
+/* The card's copy — eyebrow + title + caption, centered inside the
+   resting card (ink on the white card face). It holds the frame's
+   center as the card expands, then dissolves upward into the story. */
+.agentic-intro-side {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8%;
+  pointer-events: none;
+}
+.agentic-intro-side-in {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  text-align: center;
+  align-items: center;
+  will-change: transform, opacity;
+}
+.agentic-intro-side-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(10 10 18 / 0.55);
+}
+.agentic-intro-side-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 4.2rem);
+  line-height: 1.04;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: #101018;
+  max-width: 16ch;
+}
+.agentic-intro-side-line {
+  margin: 0;
+  max-width: 38ch;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgb(10 10 18 / 0.6);
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+  .agentic-intro-side-title {
+    font-size: clamp(1.35rem, 5.4vw, 2.4rem);
+  }
+  .agentic-intro-side-line {
+    font-size: 0.88rem;
+  }
+}
+
+/* One beat — icon stage + story */
+.ag-beat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ag-icons {
+  position: absolute;
+  inset: 0;
+}
+.ag-icon {
+  position: absolute;
+  will-change: transform, opacity;
+}
+.ag-icon-primary {
+  left: 50%;
+  top: 40%;
+  width: clamp(190px, 33vmin, 430px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.ag-icon-secondary {
+  left: 63%;
+  top: 47%;
+  width: clamp(120px, 20vmin, 260px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.ag-icon-float {
+  width: 100%;
+  height: 100%;
+  animation: ag-float 7s ease-in-out infinite alternate;
+}
+.ag-icon-float-alt {
+  animation-duration: 5.6s;
+  animation-delay: -2.2s;
+}
+@keyframes ag-float {
+  from {
+    transform: translate3d(0, -2.6%, 0) rotate(-2.4deg);
+  }
+  to {
+    transform: translate3d(0, 2.6%, 0) rotate(2.4deg);
+  }
+}
+
+/* The metallic chrome sculpture */
+.metal-icon {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.metal-halo {
+  position: absolute;
+  inset: -34%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--metal) 32%, transparent) 0%,
+    color-mix(in srgb, var(--metal) 10%, transparent) 38%,
+    transparent 64%
+  );
+  animation: ag-halo 5s ease-in-out infinite alternate;
+}
+@keyframes ag-halo {
+  from {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+.metal-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter:
+    drop-shadow(0 44px 90px color-mix(in srgb, var(--metal) 30%, transparent))
+    drop-shadow(0 12px 34px rgb(10 10 18 / 0.18));
+}
+
+/* The flowing colored story — ink on the light paper, brand words in
+   their beat color. */
+.ag-story-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 11vh;
+  translate: -50% 0;
+  width: min(88vw, 58rem);
+  text-align: center;
+}
+.ag-story {
+  margin: 0;
+  font-size: clamp(1.32rem, 3vw, 2.9rem);
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  color: #f4f5f9;
+  text-wrap: balance;
+  /* Legibility over the corridor's bright windows and white decals —
+     the same treatment the tunnel demo's own headline rides on. */
+  text-shadow:
+    0 2px 24px rgb(4 6 26 / 0.55),
+    0 1px 3px rgb(4 6 26 / 0.45);
+}
+.ag-word {
+  display: inline-block;
+  margin-right: 0.26em;
+  will-change: transform, opacity;
+}
+.ag-word.is-hot {
+  color: var(--hot, #7d92ff);
+}
+.ag-role {
+  margin: 1.1rem 0 0;
+  font-family: var(--font-plexmono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: rgb(242 243 247 / 0.66);
+  text-shadow: 0 1px 3px rgb(4 6 26 / 0.6), 0 2px 12px rgb(4 6 26 / 0.45);
+}
+
+/* The pill's gate — the pill belongs to the OPEN tunnel only: it
+   melts in with the corridor and out with the contract, so it never
+   floats over the white resting card. */
+.agentic-pill-gate {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: clamp(0, calc((var(--ag-o, 0) - 0.55) / 0.3), 1);
+}
+
+/* Continue cue — JUST THE TEXT AND THE ARROWS: no border, no fill, no
+   shadow — the words carry themselves over any tunnel tint (a soft ink
+   text-shadow is the only legibility aid, part of the type, not a
+   container). Scaled up +2px on mobile/tablet, +4px on desktop. */
+.agentic-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 5.4vh;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font-size: 0.745rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: #f7f8fb;
+  margin: 0;
+  text-shadow: 0 1px 2px rgb(4 6 26 / 0.55);
+}
+@media (min-width: 1024px) {
+  .agentic-pill {
+    font-size: 0.97rem;
+  }
+}
+
+/* Reduced-motion fallback — every beat stacked, ink on the light canvas */
+.agentic-static {
+  position: relative;
+  min-height: 100vh;
+  background: var(--color-canvas, #f4f4ef);
+  color: #101018;
+}
+.agentic-static-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+  padding: calc(var(--base-padding-y) * 2) var(--base-padding-x);
+  max-width: 62rem;
+  margin: 0 auto;
+}
+.agentic-static-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(16 16 24 / 0.55);
+}
+.agentic-static-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4.6vw, 3.6rem);
+  line-height: 1.06;
+  font-weight: 400;
+}
+.agentic-static-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+.agentic-static-list li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 1.4rem;
+  align-items: center;
+}
+.agentic-static-icon {
+  width: 64px;
+  height: 64px;
+}
+.agentic-static-copy {
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: rgb(16 16 24 / 0.86);
+}
+.agentic-static-copy b {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: rgb(16 16 24 / 0.5);
+  margin-bottom: 0.3rem;
+}
+
+@media (max-width: 812px) {
+  .agentic-journey {
+    height: 640vh;
+  }
+  .ag-icon-primary {
+    top: 34%;
+    width: clamp(150px, 46vmin, 300px);
+  }
+  .ag-icon-secondary {
+    left: 68%;
+    top: 46%;
+    width: clamp(96px, 26vmin, 170px);
+  }
+  .ag-story-wrap {
+    bottom: 13vh;
+  }
+  .ag-story {
+    font-size: clamp(1.14rem, 5.4vw, 1.7rem);
+    line-height: 1.34;
+  }
+  .ag-role {
+    margin-top: 1rem;
+  }
+  .agentic-counter {
+    left: auto;
+    right: var(--base-padding-x);
+  }
+}
+
+/* ---- Disciplines marquee band ------------------------------------------- */
+.home-marquee {
+  border-top: 1px solid var(--color-dx-line);
+  border-bottom: 1px solid var(--color-dx-line);
+  padding: clamp(1.4rem, 3vh, 2.4rem) 0;
+  overflow: hidden;
+}
+/* The culture-style drag rows — two woven tracks, grabbable. */
+.home-marquee-rows {
+  gap: clamp(0.9rem, 2vh, 1.6rem);
+}
+.home-marquee-set {
+  gap: clamp(1.2rem, 2.6vw, 2.6rem);
+  padding-right: clamp(1.2rem, 2.6vw, 2.6rem);
+}
+.home-marquee-word {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1.2rem, 2.6vw, 2.6rem);
+  margin-right: clamp(1.2rem, 2.6vw, 2.6rem);
+  font-size: clamp(1.7rem, 4.2vw, 3.4rem);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  opacity: 0.92;
+  /* The drag-speed warp: rows swell + shear with velocity (the DOM
+     stand-in for the culture band's WebGL warp). */
+  transform: scale(calc(1 + var(--paper-warp, 0) * 0.9))
+    skewX(calc(var(--paper-warp, 0) * -7deg));
+  transform-origin: 50% 50%;
+}
+.home-marquee-star {
+  font-size: 0.5em;
+  color: var(--color-dx-blue);
+  transform: translateY(-0.35em);
+}
+
+/* ---- Responsive --------------------------------------------------------- */
+@media (max-width: 812px) {
+  .reelintro { padding-top: 12vw; }
+  .reelintro-statement-grid > div { grid-column: 1 / -1; }
+  .reelintro-statement { font-size: clamp(1.45rem, 6vw, 2.2rem); }
+  .btl-title { font-size: clamp(2.4rem, 11.5vw, 4rem); }
+  /* ProcessDeal — the deal type tunes down for narrow screens (the cqw
+     card type scales itself with the card, only vw type needs a hand) */
+  .pd-title { font-size: clamp(1.7rem, 8.6vw, 3rem); }
+  .pd-kicker { letter-spacing: 0.3em; }
+  .pd-sig { letter-spacing: 0.18em; }
+  .home-marquee-word { font-size: clamp(1.6rem, 8.5vw, 3rem); }
+}
+
+/* footer restructure — recompile marker */
+
+/* ---- Media skeleton — the pre-fill under every case-study image -------
+   A quiet dot-grid pulse that fills the frame until the image decodes,
+   then fades away: no empty boxes, ever. */
+.media-skeleton {
+  background-color: color-mix(in srgb, var(--color-dx-fg) 3%, transparent);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-dx-fg) 13%, transparent) 1px,
+    transparent 1.1px
+  );
+  background-size: 15px 15px;
+  background-position: center;
+  animation: media-skeleton-pulse 1.5s ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes media-skeleton-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-skeleton { animation: none; opacity: 0.8; }
+}
+
+/* ---- Pillar tabs — the interactive showcase stage ----------------------
+   The slide rises when swapped; the asset chips drift forever. */
+@keyframes pillar-rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+.pillar-slide > div {
+  animation: pillar-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pillar-float {
+  from { translate: 0 -6px; }
+  to { translate: 0 8px; }
+}
+.pillar-chip {
+  animation-name: pillar-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: translate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar-slide > div { animation: none; }
+  .pillar-chip { animation: none; }
+}

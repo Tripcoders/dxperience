@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lusion - Award Winning 3D and Interactive Web Studio</title>
+  <meta name="description" content="We design and produce 3D visual storytelling, immersive websites, and interactive digital experiences that help brands stand out online.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body class="page-home">
+  <div id="site-header"></div>
+
+  <div id="ui">
+    <div id="page-container">
+      <main>
+        <section id="home-hero" class="section hero">
+          <h1 id="home-hero-title" class="hero-title">We create 3D visual storytelling and interactive web experiences that help brands stand out</h1>
+          <div class="hero-art" aria-hidden="true">
+            <svg class="hero-object" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chrome" x1="80" y1="60" x2="420" y2="440" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ffffff"/><stop offset=".18" stop-color="#c5cdff"/><stop offset=".38" stop-color="#4353e8"/><stop offset=".55" stop-color="#0b116b"/><stop offset=".72" stop-color="#7f8cff"/><stop offset=".9" stop-color="#f4f6ff"/><stop offset="1" stop-color="#7280d8"/>
+                </linearGradient>
+                <linearGradient id="rim" x1="120" y1="130" x2="390" y2="370" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0b0b12"/><stop offset=".45" stop-color="#8e99ff"/><stop offset="1" stop-color="#ffffff"/>
+                </linearGradient>
+                <radialGradient id="core" cx=".36" cy=".3" r=".75">
+                  <stop stop-color="#ffffff"/><stop offset=".35" stop-color="#b9c4ff"/><stop offset=".7" stop-color="#1a2ffb"/><stop offset="1" stop-color="#060835"/>
+                </radialGradient>
+                <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+              </defs>
+              <ellipse cx="250" cy="270" rx="170" ry="58" fill="#1a2ffb" opacity=".22" filter="url(#soft)"/>
+              <g transform="rotate(-28 250 250)">
+                <ellipse cx="250" cy="250" rx="175" ry="66" stroke="url(#chrome)" stroke-width="30"/>
+                <ellipse cx="250" cy="250" rx="175" ry="66" stroke="url(#rim)" stroke-width="2" opacity=".7"/>
+              </g>
+              <g transform="rotate(34 250 250)">
+                <ellipse cx="250" cy="250" rx="150" ry="54" stroke="url(#chrome)" stroke-width="22" opacity=".95"/>
+              </g>
+              <circle cx="250" cy="250" r="84" fill="url(#core)"/>
+              <circle cx="250" cy="250" r="84" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+              <path d="M250 166a84 84 0 0 1 0 168" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+              <g opacity=".85" stroke="#0b0b12" stroke-width="2">
+                <path d="M88 92h18m-9-9v18"/><path d="M408 118h18m-9-9v18"/><path d="M400 390h18m-9-9v18"/>
+              </g>
+            </svg>
+          </div>
+          <div class="hero-scroll"><span>scroll to explore</span></div>
+        </section>
+
+        <section id="home-reel" class="section reel">
+          <h2 id="home-reel-title" class="reel-title"><span>Bold Ideas,</span><span>Brought to Life</span></h2>
+          <div class="reel-grid">
+            <div class="reel-thumb" data-open-reel role="button" tabindex="0" aria-label="Play the Lusion reel">
+              <video src="assets/video/reel.mp4" autoplay muted loop playsinline preload="metadata"></video>
+              <div class="reel-thumb-label">Play Reel</div>
+              <button class="reel-play" aria-label="Play reel"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M7 7.29c0-1.5 1.59-2.466 2.92-1.776l20.656 10.71c1.439.747 1.439 2.805 0 3.552L9.92 30.486C8.589 31.176 7 30.21 7 28.71V7.29Z"/></svg></button>
+            </div>
+            <div class="reel-content">
+              <h3 id="home-reel-desc" class="reel-desc">We combine design, motion, 3D, and development to create digital experiences that feel visually striking and technically seamless. From campaign launches to immersive brand worlds, we build work that captures attention and invites interaction.</h3>
+              <a class="cta" href="about.html"><span class="cta-dot"></span><span class="cta-text">Our Approach</span><span class="cta-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.343 8h11.314m0 0L8.673 3.016M13.657 8l-4.984 4.984"/></svg></span></a>
+            </div>
+          </div>
+        </section>
+
+        <section id="home-featured" class="section featured">
+          <div class="featured-head">
+            <h2 id="home-featured-title" class="featured-title">Featured Work</h2>
+            <div class="featured-desc">A selection of immersive digital experiences created for ambitious brands and forward thinking teams.</div>
+          </div>
+          <div class="project-grid" id="featured-projects"></div>
+          <div class="featured-cta-wrap">
+            <a class="cta" href="projects.html"><span class="cta-dot"></span><span class="cta-text">See all projects</span><span class="cta-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.343 8h11.314m0 0L8.673 3.016M13.657 8l-4.984 4.984"/></svg></span></a>
+          </div>
+        </section>
+
+        <section id="home-goal" class="section goal">
+          <div class="goal-context">
+            <h2 id="home-goal-title" class="goal-title">Where Creative Ideas Become Immersive Experiences</h2>
+            <div class="goal-texts">
+              <div class="goal-paras">
+                <p>We do not chase trends or produce work that looks like everyone else. We focus on creating visually distinctive digital experiences that reflect your brand, engage your audience, and make people remember what they saw.</p>
+                <p>Our process blends creative direction, 3D craft, and interactive development to build tailored digital journeys that feel original, polished, and built for impact.</p>
+              </div>
+            </div>
+          </div>
+          <div id="home-goal-tunnel-title" class="goal-tunnel-title"><span>Step into a new world</span><span>and let your</span><span>imagination run wild</span></div>
+          <div class="goal-images">
+            <div class="goal-img-a"><img src="assets/img/helmet.webp" alt="Astronaut helmet in a digital world" loading="lazy"></div>
+            <div class="goal-img-b"><img src="assets/img/earth-landscape.jpg" alt="Immersive Earth landscape" loading="lazy"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <div id="video-overlay" role="dialog" aria-label="Lusion reel" aria-modal="true">
+    <button class="video-close" aria-label="Close video">✕</button>
+    <video id="overlay-video" src="assets/video/reel.mp4" controls playsinline></video>
+    <div class="video-controls">
+      <button type="button" data-video-play>Play</button>
+      <span class="video-progress"><i></i></span>
+      <button type="button" data-video-mute>Mute</button>
+    </div>
+  </div>
+</body>
+</html>

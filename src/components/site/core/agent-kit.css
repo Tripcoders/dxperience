@@ -1,0 +1,319 @@
+/* ============================================================
+   AGENT KIT — the shared visual language for every agent surface
+   (hero field, workspace bubbles, IDE chat, footer stage).
+
+   Wireframe-on-white cards, dark avatar chips holding the glossy 3D
+   agent renders, and the border beam that marks "working" state.
+   ============================================================ */
+
+/* The border beam — a FILLED comet clipped to a 2px ring.
+   @property lets the angle tween; browsers without it get a static
+   gradient ring (the card keeps its hairline border beneath).
+   The band fills ~78% of the perimeter: the tail lifts out of
+   transparency through the family's deep tone (a), climbs through its
+   partner (b), then brightens to a near-white head at the leading edge
+   before cutting. As the angle rotates, the whole band travels the
+   border and every point on the edge cycles through the SAME color
+   wheel — tail → deep → partner → bright head — so the beam reads as
+   one continuous, color-shifting stroke wrapping the whole card, never
+   a pair of thin slivers. */
+@property --agent-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.agent-beam-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--agent-beam-angle),
+    transparent 0turn,
+    color-mix(in srgb, var(--agent-beam-a, #1a2ffb) 30%, transparent) 0.08turn,
+    var(--agent-beam-a, #1a2ffb) 0.22turn,
+    var(--agent-beam-b, #6b7bff) 0.42turn,
+    color-mix(in srgb, var(--agent-beam-b, #6b7bff) 55%, white) 0.56turn,
+    color-mix(in srgb, var(--agent-beam-a, #1a2ffb) 45%, white) 0.64turn,
+    var(--agent-beam-a, #1a2ffb) 0.7turn,
+    color-mix(in srgb, var(--agent-beam-a, #1a2ffb) 30%, transparent) 0.78turn,
+    transparent 0.8turn
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation:
+    agent-beam-spin 2.4s linear infinite,
+    agent-beam-breathe 3.4s ease-in-out infinite;
+  will-change: --agent-beam-angle;
+}
+
+/* Idle: the beam doesn't vanish — it parks as a faint static ring, so
+   every card still reads as a live machine on the stage. */
+.agent-beam-ring[data-paused="true"] {
+  animation-play-state: paused;
+  opacity: 0.18;
+}
+
+/* Working: the traveling band carries a soft glow that breathes, so the
+   beam reads clearly at card scale (the "it's alive" tell). */
+.agent-beam-ring:not([data-paused="true"]) {
+  filter: drop-shadow(
+    0 0 5px color-mix(in srgb, var(--agent-beam-a, #1a2ffb) 60%, transparent)
+  );
+}
+
+@keyframes agent-beam-spin {
+  to {
+    --agent-beam-angle: 360deg;
+  }
+}
+
+/* A gentle luminance breath on top of the rotation — the filled band
+   swells and settles without ever leaving the family's wheel. */
+@keyframes agent-beam-breathe {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-beam-ring {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* ---- The agent avatar chip ----
+   A circular seat holding the glossy 3D render — white now, so the
+   critters read as stickers on the light cards: no border, no ring,
+   just the character on a clean disc with a hairline edge. Sizes via
+   --agent-av. */
+
+.agent-av {
+  --agent-av: 40px;
+  position: relative;
+  flex: none;
+  width: var(--agent-av);
+  height: var(--agent-av);
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      120% 120% at 50% 0%,
+      #ffffff 0%,
+      color-mix(in srgb, var(--agent-hue, #1a2ffb) 10%, #ffffff) 55%,
+      color-mix(in srgb, var(--agent-hue, #1a2ffb) 20%, #f4f5fa) 100%
+    );
+  box-shadow: inset 0 0 0 1px var(--color-dx-line, rgb(10 10 12 / 0.13));
+}
+
+.agent-av img {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgb(10 10 12 / 0.18));
+}
+
+/* No-WebGL fallback — a hue-tinted tile with the agent's initial. */
+.agent-av-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--agent-av) * 0.42);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--agent-hue, #1a2ffb) 60%, #fff);
+}
+
+/* The human — the real avatar photo on a clean white disc. */
+.agent-av[data-human="true"] {
+  background: var(--color-dx-raised, #fff);
+}
+
+.agent-av[data-human="true"] img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+
+/* ---- Status dot (working / done) ---- */
+.agent-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: calc(var(--agent-av) * 0.24);
+  height: calc(var(--agent-av) * 0.24);
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 999px;
+  background: var(--agent-hue, #1a2ffb);
+  box-shadow: 0 0 0 2.5px var(--agent-dot-ring, #fff);
+}
+
+.agent-dot[data-live="true"] {
+  animation: agent-dot-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes agent-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- The avatar border beam ----
+   A spinning conic arc riding the avatar's rim while the agent works —
+   the per-agent hue and its glow as the two highlights, masked to a
+   ring just inside the chip's circular clip, with a soft glow so the
+   arc reads at avatar scale. Same @property angle tween as the card
+   beam, faster (the small circumference reads best at speed). */
+.agent-av-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--agent-beam-angle),
+    transparent 0turn,
+    var(--agent-beam-a, #1a2ffb) 0.07turn,
+    transparent 0.32turn,
+    transparent 0.5turn,
+    var(--agent-beam-b, #8832f7) 0.57turn,
+    transparent 0.88turn
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 3px var(--agent-beam-a, #1a2ffb));
+  pointer-events: none;
+  animation: agent-beam-spin 1.1s linear infinite;
+  will-change: --agent-beam-angle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-av-beam {
+    animation: none;
+    opacity: 0.55;
+  }
+}
+
+/* ---- Tool chip (MCP server / custom skill) ---- */
+.agent-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  font-family: var(--font-tech, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-dx-dim, #3a3c4a);
+  background: var(--color-dx-surface, #f4f5fa);
+  box-shadow: inset 0 0 0 1px var(--color-dx-line, rgb(10 10 12 / 0.13));
+  white-space: nowrap;
+}
+
+.agent-tool[data-on="true"] {
+  color: var(--color-dx-raised, #fff);
+  background: var(--color-dx-fg, #0a0a0c);
+  box-shadow: inset 0 0 0 1px var(--color-dx-fg, #0a0a0c);
+}
+
+/* The chip RUNNING right now — the currently-active MCP / skill pulses
+   (a live machine beat on top of the lit state). */
+.agent-tool[data-run="true"] {
+  animation: agent-tool-run 1.1s ease-in-out infinite;
+}
+
+@keyframes agent-tool-run {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px var(--color-dx-fg, #0a0a0c),
+      0 0 0 0 rgb(26 47 251 / 0.35);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px var(--color-dx-fg, #0a0a0c),
+      0 0 0 4px rgb(26 47 251 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-tool[data-run="true"] {
+    animation: none;
+  }
+}
+
+.agent-tool .agent-tool-bolt {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  opacity: 0.75;
+}
+
+/* ---- The critter handoff (hero → avatars) ----
+   While the handoff engine runs (body.dx-handoff — home view, motion
+   allowed, WebGL portraits available), the workspace avatars start as
+   EMPTY SEATS: each portrait pops in the instant its character flies in
+   from the hero and lands (data-landed). The flying sprites themselves
+   are fixed-position imgs the engine drives per frame. */
+
+.critter-handoff {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+}
+
+.critter-fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity, width;
+  filter: drop-shadow(0 18px 30px rgb(10 10 12 / 0.26));
+}
+
+/* The critter sprites only fly into the five agent seats — the human's
+   photo avatar is never part of the handoff, so it must stay visible. */
+body.dx-handoff #agent-workspace .agent-av:not([data-human="true"]) img {
+  opacity: 0;
+  transform: scale(0.45);
+  transition:
+    opacity 0.22s ease,
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+body.dx-handoff #agent-workspace .agent-av[data-landed="true"] img {
+  opacity: 1;
+  transform: scale(1);
+}
