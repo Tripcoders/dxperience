@@ -12,11 +12,13 @@
   display: block;
   overflow: hidden;
   will-change: transform;
+  contain: layout paint;
 }
 
 .wr-content {
   display: block;
   will-change: transform;
+  contain: layout paint;
 }
 
 /* Grid/flex stretch: when the wrapper is told to fill its cell (h-full),

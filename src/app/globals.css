@@ -3759,6 +3759,7 @@ body.is-dark #header-logo {
 .btl-panel-piece .wr-content {
   display: block;
   width: 100%;
+  overflow: hidden;
 }
 .btl-panel {
   position: relative;
@@ -3835,6 +3836,7 @@ body.is-dark #header-logo {
     width: 100%;
     aspect-ratio: auto;
     height: auto;
+    box-shadow: none;
   }
   .btl-panel-window {
     position: relative;
@@ -3847,16 +3849,36 @@ body.is-dark #header-logo {
   .btl-panel-window .ml-window {
     position: relative;
     inset: auto;
+    border-radius: 0;
+    background: #0a0b10;
+    box-shadow: none;
   }
   .btl-panel-window .ma-body {
     padding: 14px;
   }
   .btl-panel-window .ma-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
     grid-auto-rows: auto;
   }
   .btl-panel-window .ma-card {
     gap: 8px;
     padding: 14px;
+    border-radius: 12px;
+  }
+  .btl-panel-window .ma-config {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+  .btl-panel-window .ma-metrics {
+    gap: 12px;
+  }
+  .btl-panel-window .ma-best {
+    font-size: 9px;
+  }
+  .btl-panel-window .ma-head {
+    border-radius: 12px 12px 0 0;
   }
 }
 
