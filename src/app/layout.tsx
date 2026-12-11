@@ -43,6 +43,18 @@ export const metadata: Metadata = {
     description:
       "I design and engineer AI-native product experiences that ship, scale and convert.",
     type: "website",
+    images: [
+      {
+        url: "/share-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "DXPERIENCE — AI-Forward UX & Full-Stack Engineering preview",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/share-image.jpg"],
   },
 };
 

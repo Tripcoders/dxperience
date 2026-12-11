@@ -64,7 +64,7 @@
 .aw-title {
   margin: 16px 0 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 400 !important;
   font-size: clamp(1.7rem, 3.1vw, 3.3rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -1693,7 +1693,7 @@
     display: grid;
     grid-template-columns: repeat(3, var(--aw-agent-w));
     column-gap: clamp(56px, 7.3vw, 140px);
-    row-gap: 0;
+    row-gap: clamp(24px, 3vw, 48px);
     height: auto;
     /* the unison — one height for the agent + codebase cards
        (≈26.4vw, the measured design's 506px @1920) */

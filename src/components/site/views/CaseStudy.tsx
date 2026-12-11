@@ -1488,22 +1488,26 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
 
           {/* Strategy */}
           <section id="strategy" aria-label="Strategy" className="scroll-mt-28">
-              <p className="dx-label mb-6 text-dx-accent">{secNo("strategy")} — Strategy</p>
-              <p className="dx-display-tight mb-10 max-w-3xl text-2xl font-normal leading-snug md:text-3xl">
-                {project.strategy.narrative}
-              </p>
-            <div className="flex flex-col">
-              {project.strategy.moves.map((m, i) => (
-                  <div key={m.title} className="grid grid-cols-1 gap-3 border-t border-dx-line py-7 last:border-b md:grid-cols-12 md:gap-8">
-                    <h3 className="dx-display-tight text-xl font-normal md:col-span-4 md:text-2xl">
-                      {m.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-dx-mute md:col-span-8 md:text-base">
-                      {m.detail}
-                    </p>
-                  </div>
-              ))}
-            </div>
+            <WindowReveal {...WIN_CARD}>
+              <div>
+                  <p className="dx-label mb-6 text-dx-accent">{secNo("strategy")} — Strategy</p>
+                  <p className="dx-display-tight mb-10 max-w-3xl text-2xl font-normal leading-snug md:text-3xl">
+                    {project.strategy.narrative}
+                  </p>
+                <div className="flex flex-col">
+                  {project.strategy.moves.map((m, i) => (
+                      <div key={m.title} className="grid grid-cols-1 gap-3 border-t border-dx-line py-7 last:border-b md:grid-cols-12 md:gap-8">
+                        <h3 className="dx-display-tight text-xl font-normal md:col-span-4 md:text-2xl">
+                          {m.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-dx-mute md:col-span-8 md:text-base">
+                          {m.detail}
+                        </p>
+                      </div>
+                  ))}
+                </div>
+              </div>
+            </WindowReveal>
           </section>
 
           {/* The end-to-end UX process — phases and their deliverables. */}
@@ -1574,46 +1578,50 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
           {/* UX flows — wireframed journeys rendered as numbered steps. */}
           {project.flows && (
             <section id="flows" aria-label="UX flows" className="scroll-mt-28">
-                <p className="dx-label mb-6 text-dx-accent">
-                  {secNo("flows")} — UX Flows
-                </p>
-                {project.flowsNarrative && (
-                  <p className="max-w-3xl text-base leading-relaxed text-dx-dim md:text-lg">
-                    {project.flowsNarrative}
+              <WindowReveal {...WIN_CARD}>
+                <div>
+                  <p className="dx-label mb-6 text-dx-accent">
+                    {secNo("flows")} — UX Flows
                   </p>
-                )}
-              <div className="mt-10 flex flex-col">
-                {project.flows.map((f, fi) => (
-                    <div key={f.title} className="grid grid-cols-1 gap-4 border-t border-dx-line py-7 last:border-b md:grid-cols-12 md:gap-8">
-                      <div className="md:col-span-4">
-                        <p className="dx-label mb-2 !text-[9px] text-dx-mute">
-                          F0{fi + 1}
-                        </p>
-                        <h3 className="dx-display-tight text-xl font-normal md:text-2xl">
-                          {f.title}
-                        </h3>
-                        <p className="mt-3 text-sm leading-relaxed text-dx-mute">
-                          {f.detail}
-                        </p>
+                  {project.flowsNarrative && (
+                    <p className="max-w-3xl text-base leading-relaxed text-dx-dim md:text-lg">
+                      {project.flowsNarrative}
+                    </p>
+                  )}
+                <div className="mt-10 flex flex-col">
+                  {project.flows.map((f, fi) => (
+                      <div key={f.title} className="grid grid-cols-1 gap-4 border-t border-dx-line py-7 last:border-b md:grid-cols-12 md:gap-8">
+                        <div className="md:col-span-4">
+                          <p className="dx-label mb-2 !text-[9px] text-dx-mute">
+                            F0{fi + 1}
+                          </p>
+                          <h3 className="dx-display-tight text-xl font-normal md:text-2xl">
+                            {f.title}
+                          </h3>
+                          <p className="mt-3 text-sm leading-relaxed text-dx-mute">
+                            {f.detail}
+                          </p>
+                        </div>
+                        <ol className="flex flex-col gap-3 md:col-span-8">
+                          {f.steps.map((step, si) => (
+                            <li
+                              key={si}
+                              className="flex items-baseline gap-4 border-b border-dx-line/60 pb-3 last:border-0 last:pb-0"
+                            >
+                              <span className="dx-label !text-[9px] text-dx-accent">
+                                0{si + 1}
+                              </span>
+                              <span className="text-sm leading-relaxed text-dx-dim md:text-base">
+                                {step}
+                              </span>
+                            </li>
+                          ))}
+                        </ol>
                       </div>
-                      <ol className="flex flex-col gap-3 md:col-span-8">
-                        {f.steps.map((step, si) => (
-                          <li
-                            key={si}
-                            className="flex items-baseline gap-4 border-b border-dx-line/60 pb-3 last:border-0 last:pb-0"
-                          >
-                            <span className="dx-label !text-[9px] text-dx-accent">
-                              0{si + 1}
-                            </span>
-                            <span className="text-sm leading-relaxed text-dx-dim md:text-base">
-                              {step}
-                            </span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+                </div>
+              </WindowReveal>
             </section>
           )}
 
@@ -1891,22 +1899,26 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
 
           {/* Engineering */}
           <section id="engineering" aria-label="Engineering" className="scroll-mt-28">
-              <p className="dx-label mb-6 text-dx-accent">{secNo("engineering")} — Engineering</p>
-              <p className="max-w-3xl text-base leading-relaxed text-dx-dim md:text-lg">
-                {project.engineering.narrative}
-              </p>
-            <div className="mt-10 flex flex-col gap-4">
-              {project.engineering.highlights.map((h, i) => (
-                  <div key={h.title} className="grid grid-cols-1 gap-2 border-l-2 border-dx-fg/50 py-1 pl-6 md:grid-cols-12 md:gap-6">
-                    <h3 className="text-base font-medium tracking-tight md:col-span-4 md:text-lg">
-                      {h.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-dx-mute md:col-span-8">
-                      {h.detail}
-                    </p>
-                  </div>
-              ))}
-            </div>
+            <WindowReveal {...WIN_CARD}>
+              <div>
+                  <p className="dx-label mb-6 text-dx-accent">{secNo("engineering")} — Engineering</p>
+                  <p className="max-w-3xl text-base leading-relaxed text-dx-dim md:text-lg">
+                    {project.engineering.narrative}
+                  </p>
+                <div className="mt-10 flex flex-col gap-4">
+                  {project.engineering.highlights.map((h, i) => (
+                      <div key={h.title} className="grid grid-cols-1 gap-2 border-l-2 border-dx-fg/50 py-1 pl-6 md:grid-cols-12 md:gap-6">
+                        <h3 className="text-base font-medium tracking-tight md:col-span-4 md:text-lg">
+                          {h.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-dx-mute md:col-span-8">
+                          {h.detail}
+                        </p>
+                      </div>
+                  ))}
+                </div>
+              </div>
+            </WindowReveal>
             <WindowReveal {...WIN_CARD} delay={0.1} className="mt-10">
               <CodeBlock lang={project.engineering.snippet.lang} code={project.engineering.snippet.code} />
             </WindowReveal>

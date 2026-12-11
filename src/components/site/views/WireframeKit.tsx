@@ -5,36 +5,44 @@ import { WireBlockKind, WireDevice } from "@/content/projects";
 
 const WIREFRAME_COLORS = {
   bg: "#ffffff",
-  surface: "#f8f9fa",
-  border: "#e1e4e8",
-  borderStrong: "#d0d7de",
-  text: "#1f2328",
-  textMute: "#656d76",
-  textPlaceholder: "#8b949e",
-  accent: "#0969da",
-  accentHover: "#0860ca",
+  surface: "#f3f4f6",
+  border: "#d1d5db",
+  borderStrong: "#9ca3af",
+  text: "#111827",
+  textMute: "#6b7280",
+  textPlaceholder: "#9ca3af",
+  accent: "#2563eb",
+  accentHover: "#1d4ed8",
   accentBg: "#dbeafe",
-  shadow: "rgba(27, 31, 35, 0.08)",
-  shadowStrong: "rgba(27, 31, 35, 0.12)",
-  dashed: "#d0d7de",
-  disabled: "#f3f4f6",
+  shadow: "rgba(0, 0, 0, 0.08)",
+  shadowStrong: "rgba(0, 0, 0, 0.12)",
+  dashed: "#9ca3af",
+  disabled: "#e5e7eb",
+  success: "#16a34a",
+  warning: "#d97706",
+  destructive: "#dc2626",
 } as const;
 
 const SPACING = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
-  xxl: 32,
+  xs: 6,
+  sm: 10,
+  md: 14,
+  lg: 20,
+  xl: 28,
+  xxl: 40,
 } as const;
 
 const RADIUS = {
   sm: 6,
-  md: 8,
-  lg: 12,
-  xl: 16,
+  md: 10,
+  lg: 14,
+  xl: 20,
   full: 9999,
+} as const;
+
+const TYPE = {
+  sans: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  mono: '"SF Mono", ui-monospace, "Menlo", monospace',
 } as const;
 
 interface WireBlockProps {
@@ -46,14 +54,24 @@ interface WireBlockProps {
 
 function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
   const baseStyle: CSSProperties = {
-    fontFamily: "var(--font-tech), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontFamily: TYPE.sans,
     color: WIREFRAME_COLORS.textPlaceholder,
-    fontSize: 10,
-    fontWeight: 500,
+    fontSize: 11,
+    fontWeight: 600,
     letterSpacing: "0.05em",
     textTransform: "uppercase",
-    marginTop: 6,
+    marginTop: 8,
     ...style,
+  };
+
+  const labelStyle: CSSProperties = {
+    fontFamily: TYPE.sans,
+    color: WIREFRAME_COLORS.textMute,
+    fontSize: 11,
+    fontWeight: 500,
+    letterSpacing: "0.02em",
+    textTransform: "none",
+    marginTop: 6,
   };
 
   const containerStyle: CSSProperties = {
@@ -138,7 +156,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               />
             </div>
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -157,7 +175,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
             }}
             aria-hidden
           />
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -223,7 +241,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               </svg>
             </div>
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -294,7 +312,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               Option
             </div>
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -370,7 +388,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               </div>
             </div>
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -498,7 +516,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               </div>
             ))}
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -580,7 +598,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               </div>
             ))}
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -611,7 +629,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               }}
             />
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -668,7 +686,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               />
             </div>
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -683,19 +701,19 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               alignItems: "center",
               justifyContent: "center",
               gap: SPACING.sm,
-              height: 44,
-              padding: `0 ${SPACING.lg}px`,
+              height: 52,
+              padding: `0 ${SPACING.xl}px`,
               background: WIREFRAME_COLORS.accent,
               color: "white",
               border: "none",
               borderRadius: RADIUS.full,
-              fontFamily: "var(--font-tech)",
-              fontSize: 13,
-              fontWeight: 600,
+              fontFamily: TYPE.sans,
+              fontSize: 15,
+              fontWeight: 700,
               letterSpacing: "0.02em",
               textTransform: "uppercase",
               cursor: "pointer",
-              boxShadow: `0 2px 4px ${WIREFRAME_COLORS.shadow}`,
+              boxShadow: `0 4px 12px ${WIREFRAME_COLORS.shadowStrong}`,
               transition: "background-color 0.15s, box-shadow 0.15s, transform 0.1s",
             }}
             aria-hidden
@@ -705,13 +723,13 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
             ) : (
               <>
                 <span>Primary Action</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </>
             )}
           </button>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -763,10 +781,25 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     {i === 0 && <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />}
-                    {i === 1 && <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />}
+                    {i === 1 && (
+                      <>
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="M21 21l-4.35-4.35" />
+                      </>
+                    )}
                     {i === 2 && <path d="M17 18a5 5 0 0 0-10 0M12 2v7M12 17v5" />}
-                    {i === 3 && <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />}
-                    {i === 4 && <circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" />}
+                    {i === 3 && (
+                      <>
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </>
+                    )}
+                    {i === 4 && (
+                      <>
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4M12 8h.01" />
+                      </>
+                    )}
                   </svg>
                 </div>
                 <span
@@ -783,7 +816,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               </div>
             ))}
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -883,7 +916,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               ))}
             </div>
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -938,7 +971,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               }}
             />
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -986,7 +1019,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               />
             </div>
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -1033,7 +1066,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
               />
             </div>
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -1058,7 +1091,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
           >
             {kind}
           </div>
-          {label && <div style={baseStyle}>{label}</div>}
+          {label && <div style={labelStyle}>{label}</div>}
         </div>
       );
     }
@@ -1116,16 +1149,20 @@ function DeviceShell({ device, children, className = "" }: DeviceShellProps) {
             background: WIREFRAME_COLORS.surface,
             borderBottom: `1px solid ${WIREFRAME_COLORS.border}`,
             fontSize: 11,
-            fontFamily: "var(--font-tech)",
+            fontFamily: TYPE.sans,
             color: WIREFRAME_COLORS.textMute,
+            fontWeight: 600,
           }}
           aria-hidden
         >
           <span>9:41</span>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 2 }}>
-            <div style={{ width: 3, height: 6, borderRadius: 2, background: WIREFRAME_COLORS.textMute, opacity: 0.4 }} />
-            <div style={{ width: 3, height: 8, borderRadius: 2, background: WIREFRAME_COLORS.textMute, opacity: 0.6 }} />
-            <div style={{ width: 3, height: 10, borderRadius: 2, background: WIREFRAME_COLORS.textMute }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+            <div style={{ width: 4, height: 10, borderRadius: 2, background: WIREFRAME_COLORS.textMute, opacity: 0.6 }} />
+            <div style={{ width: 4, height: 12, borderRadius: 2, background: WIREFRAME_COLORS.textMute }} />
+            <div style={{ width: 4, height: 8, borderRadius: 2, background: WIREFRAME_COLORS.textMute, opacity: 0.5 }} />
+          </div>
+          <div style={{ width: 32, height: 10, borderRadius: 5, background: WIREFRAME_COLORS.borderStrong, display: "flex", alignItems: "center", justifyContent: "center", color: WIREFRAME_COLORS.textPlaceholder, fontSize: 9, fontWeight: 700 }}>
+            100%
           </div>
         </div>
         <div style={{ padding: `${SPACING.lg}px` }}>{children}</div>
@@ -1141,8 +1178,8 @@ function DeviceShell({ device, children, className = "" }: DeviceShellProps) {
         >
           <div
             style={{
-              width: 100,
-              height: 4,
+              width: 120,
+              height: 6,
               borderRadius: RADIUS.full,
               background: WIREFRAME_COLORS.border,
             }}
@@ -1161,6 +1198,10 @@ function DeviceShell({ device, children, className = "" }: DeviceShellProps) {
             padding: `${SPACING.sm}px ${SPACING.lg}px`,
             background: WIREFRAME_COLORS.surface,
             borderBottom: `1px solid ${WIREFRAME_COLORS.border}`,
+            fontFamily: TYPE.sans,
+            fontSize: 11,
+            fontWeight: 600,
+            color: WIREFRAME_COLORS.textMute,
           }}
           aria-hidden
         >
@@ -1183,29 +1224,30 @@ function DeviceShell({ device, children, className = "" }: DeviceShellProps) {
           }}
           aria-hidden
         >
-          <div style={{ display: "flex", gap: 4 }}>
-            <div style={{ width: 10, height: 10, borderRadius: RADIUS.full, background: "#ff5f57" }} />
-            <div style={{ width: 10, height: 10, borderRadius: RADIUS.full, background: "#ffbd2e" }} />
-            <div style={{ width: 10, height: 10, borderRadius: RADIUS.full, background: "#28ca42" }} />
+          <div style={{ display: "flex", gap: 6 }}>
+            <div style={{ width: 12, height: 12, borderRadius: RADIUS.full, background: "#ff5f57" }} />
+            <div style={{ width: 12, height: 12, borderRadius: RADIUS.full, background: "#ffbd2e" }} />
+            <div style={{ width: 12, height: 12, borderRadius: RADIUS.full, background: "#28ca42" }} />
           </div>
           <div
             style={{
               flex: 1,
-              height: 28,
-              maxWidth: 480,
+              height: 32,
+              maxWidth: 520,
               background: WIREFRAME_COLORS.bg,
               border: `1px solid ${WIREFRAME_COLORS.border}`,
               borderRadius: RADIUS.full,
               display: "flex",
               alignItems: "center",
               padding: `0 ${SPACING.md}px`,
+              fontFamily: TYPE.sans,
               fontSize: 11,
-              fontFamily: "var(--font-tech)",
+              fontWeight: 500,
               color: WIREFRAME_COLORS.textPlaceholder,
             }}
           >
             https://
-            <span style={{ opacity: 0.5, marginLeft: 4 }}>example.com</span>
+            <span style={{ opacity: 0.5, marginLeft: 6 }}>example.com</span>
           </div>
         </div>
         <div style={{ padding: `${SPACING.xl}px` }}>{children}</div>
@@ -1255,14 +1297,14 @@ function DeviceChip({ device }: DeviceChipProps) {
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 5,
+        gap: 6,
         padding: `${SPACING.xs}px ${SPACING.sm}px`,
         background: WIREFRAME_COLORS.surface,
         border: `1px solid ${WIREFRAME_COLORS.border}`,
         borderRadius: RADIUS.full,
-        fontSize: 10,
-        fontWeight: 500,
-        fontFamily: "var(--font-tech)",
+        fontFamily: TYPE.sans,
+        fontSize: 11,
+        fontWeight: 600,
         textTransform: "uppercase",
         letterSpacing: "0.05em",
         color: WIREFRAME_COLORS.textMute,

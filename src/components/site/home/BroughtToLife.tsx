@@ -55,26 +55,26 @@ export function BroughtToLife() {
       <div className="btl-band">
         <h2 className="btl-title">
           <PaperText as="span" className="btl-line" duration={1.4}>
-            Product &amp; engineering,
+            Product &amp; engineering
           </PaperText>
           <PaperText as="span" className="btl-line" duration={1.4} delay={0.18}>
-            solved with AI.
+            through AI and UX
           </PaperText>
         </h2>
 
         {/* Paragraph — its own parallax plane against the heading. */}
         <ParallaxLayer className="btl-para-wrap" range={42}>
           <PaperText as="p" className="btl-para" duration={1.4} delay={0.2}>
-            I fuse product strategy, UX engineering, and UX research with
-            deep AI expertise to bridge the gap between what users need and
-            what technology can deliver. A critical-thinking, data-driven
-            approach turns fuzzy problems into measurable insights —
-            shaping solutions that scale through continuous integration,
-            relentless iteration, and feedback loops that compound. From
-            fuzzy brief to shipped product: research grounds the direction,
-            AI accelerates the build, and rigorous testing validates every
-            decision. The result — experiences that don&apos;t just function.
-            They evolve.
+            I bring a deep understanding of product and engineering, and I use
+            AI to bridge the two. With UX engineering and UX research at the
+            core, I branch out user experience between product and engineering
+            using critical thinking and critical analysis to solve the problems
+            users face — turning data into insights, and insights into
+            data-driven solutions. A solutionist approach to product
+            development and scaling: building, maintaining, and continuously
+            improving through countless iterations, countless testing, and
+            countless feedback. Every metric becomes analysis, every analysis
+            becomes a solution.
           </PaperText>
         </ParallaxLayer>
       </div>
