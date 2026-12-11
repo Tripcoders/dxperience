@@ -54,15 +54,20 @@ export function DXButton({
         {children}
       </span>
       <span className="cta-arrow" aria-hidden>
-        <svg viewBox="0 0 16 16" fill="none">
-          <path
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.8"
-            d="M2.343 8h11.314m0 0L8.673 3.016M13.657 8l-4.984 4.984"
-          />
-        </svg>
+        {/* placeholder: arrow shape */}
+        <div
+          style={{
+            width: 16,
+            height: 16,
+            border: `1.8px solid transparent`,
+            borderTopColor: "currentColor",
+            borderRightColor: "currentColor",
+            transform: "rotate(45deg)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        />
       </span>
     </>
   );

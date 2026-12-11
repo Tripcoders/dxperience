@@ -196,18 +196,29 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
             }}
             aria-hidden
           >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              style={{ color: WIREFRAME_COLORS.textPlaceholder, flexShrink: 0 }}
+            {/* placeholder: magnifying glass icon shape */}
+            <div
+              style={{
+                width: 18,
+                height: 18,
+                border: `2px solid ${WIREFRAME_COLORS.textPlaceholder}`,
+                borderRadius: "50%",
+                position: "relative",
+                flexShrink: 0,
+              }}
             >
-              <circle cx="11" cy="11" r="8" />
-              <path d="M21 21l-4.35-4.35" />
-            </svg>
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: -4,
+                  right: -4,
+                  width: 8,
+                  height: 2,
+                  background: WIREFRAME_COLORS.textPlaceholder,
+                  transform: "rotate(45deg)",
+                }}
+              />
+            </div>
             <div
               style={{
                 flex: 1,
@@ -217,6 +228,7 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
                 opacity: 0.1,
               }}
             />
+            {/* placeholder: submit/action shape */}
             <div
               style={{
                 height: 24,
@@ -228,17 +240,14 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
                 justifyContent: "center",
               }}
             >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                style={{ color: WIREFRAME_COLORS.accent }}
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
+              <div
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: "50%",
+                  background: WIREFRAME_COLORS.accent,
+                }}
+              />
             </div>
           </div>
           {label && <div style={labelStyle}>{label}</div>}
@@ -509,9 +518,14 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
                     flexShrink: 0,
                   }}
                 >
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M9 18l6-6-6-6" />
-                  </svg>
+                  {/* placeholder: chevron/shape */}
+                  <div
+                    style={{
+                      width: 10,
+                      height: 2,
+                      background: WIREFRAME_COLORS.textPlaceholder,
+                    }}
+                  />
                 </div>
               </div>
             ))}
@@ -591,9 +605,14 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
                     flexShrink: 0,
                   }}
                 >
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M9 18l6-6-6-6" />
-                  </svg>
+                  {/* placeholder: chevron/shape */}
+                  <div
+                    style={{
+                      width: 10,
+                      height: 2,
+                      background: WIREFRAME_COLORS.textPlaceholder,
+                    }}
+                  />
                 </div>
               </div>
             ))}
@@ -723,9 +742,21 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
             ) : (
               <>
                 <span>Primary Action</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
+                {/* placeholder: arrow shape */}
+                <div
+                  style={{
+                    width: 16,
+                    height: 16,
+                    border: `2px solid transparent`,
+                    borderTopColor: "currentColor",
+                    borderRightColor: "currentColor",
+                    transform: "rotate(45deg)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "white",
+                  }}
+                />
               </>
             )}
           </button>
@@ -779,28 +810,59 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
                     color: tab.active ? "white" : WIREFRAME_COLORS.textPlaceholder,
                   }}
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    {i === 0 && <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />}
-                    {i === 1 && (
-                      <>
-                        <circle cx="11" cy="11" r="8" />
-                        <path d="M21 21l-4.35-4.35" />
-                      </>
-                    )}
-                    {i === 2 && <path d="M17 18a5 5 0 0 0-10 0M12 2v7M12 17v5" />}
-                    {i === 3 && (
-                      <>
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                      </>
-                    )}
-                    {i === 4 && (
-                      <>
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 16v-4M12 8h.01" />
-                      </>
-                    )}
-                  </svg>
+                  {/* placeholder: simple shape instead of icon */}
+                  {i === 0 && (
+                    <div
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: "50%",
+                        background: tab.active ? "white" : WIREFRAME_COLORS.textPlaceholder,
+                      }}
+                    />
+                  )}
+                  {i === 1 && (
+                    <div
+                      style={{
+                        width: 10,
+                        height: 2,
+                        background: tab.active ? "white" : WIREFRAME_COLORS.textPlaceholder,
+                        marginTop: 2,
+                      }}
+                    />
+                  )}
+                  {i === 2 && (
+                    <div
+                      style={{
+                        width: 10,
+                        height: 10,
+                        border: `2px solid ${tab.active ? "white" : WIREFRAME_COLORS.textPlaceholder}`,
+                        borderRadius: "50%",
+                        padding: 1,
+                        boxSizing: "border-box",
+                      }}
+                    />
+                  )}
+                  {i === 3 && (
+                    <div
+                      style={{
+                        width: 10,
+                        height: 10,
+                        background: tab.active ? "white" : WIREFRAME_COLORS.textPlaceholder,
+                        clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",
+                      }}
+                    />
+                  )}
+                  {i === 4 && (
+                    <div
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 2,
+                        background: tab.active ? "white" : WIREFRAME_COLORS.textPlaceholder,
+                      }}
+                    />
+                  )}
                 </div>
                 <span
                   style={{
@@ -947,10 +1009,27 @@ function WireBlock({ kind, label, style, className = "" }: WireBlockProps) {
                 color: WIREFRAME_COLORS.textPlaceholder,
               }}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <path d="M12 8v8M8 12h8" />
-              </svg>
+              {/* placeholder: document/shape icon */}
+              <div
+                style={{
+                  width: 24,
+                  height: 24,
+                  border: `1.5px solid ${WIREFRAME_COLORS.textPlaceholder}`,
+                  borderRadius: 2,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <div
+                  style={{
+                    width: 10,
+                    height: 10,
+                    background: WIREFRAME_COLORS.textPlaceholder,
+                    opacity: 0.5,
+                  }}
+                />
+              </div>
             </div>
             <div
               style={{
@@ -1274,21 +1353,13 @@ function DeviceChip({ device }: DeviceChipProps) {
   };
   const icons: Record<WireDevice, React.ReactNode> = {
     mobile: (
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <rect x="5" y="2" width="14" height="20" rx="3" ry="3" />
-        <circle cx="12" cy="20" r="1" />
-      </svg>
+      <div className="wf-chip-placeholder wf-chip-mobile" />
     ),
     tablet: (
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
-      </svg>
+      <div className="wf-chip-placeholder wf-chip-tablet" />
     ),
     desktop: (
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <rect x="3" y="4" width="18" height="14" rx="1" ry="1" />
-        <rect x="9" y="18" width="6" height="3" rx="1" ry="1" />
-      </svg>
+      <div className="wf-chip-placeholder wf-chip-desktop" />
     ),
   };
 

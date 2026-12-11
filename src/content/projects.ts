@@ -2722,10 +2722,10 @@ def recall():
     client: "Nexus Agent",
     duration: "8 Months",
     cover: "/media/projects/nomad.png",
-    coverAlt: "Nomad — travel planning app itinerary interface",
+    coverAlt: "Nexus Agent — travel planning app itinerary interface",
     featured: true,
     overview: [
-      "Nomad is a collaborative trip planner built for groups, not solo backpackers. The product consolidates flights, stays, activities and shared expenses into a single timeline that every traveler holds in their pocket — with a planning mode that lets the group vote, budget and split decisions before anything is booked.",
+      "Nexus Agent is a collaborative trip planner built for groups, not solo backpackers. The product consolidates flights, stays, activities and shared expenses into a single timeline that every traveler holds in their pocket — with a planning mode that lets the group vote, budget and split decisions before anything is booked.",
       "The core job of the design was emotional: make planning feel like the trip has already started. Every screen is built around anticipation — countdowns, weather ahead, who's paid for what — so the app earns its place on the home screen between bookings, not just during them.",
     ],
     problem: {
@@ -2845,7 +2845,7 @@ const activityCard = defineEventCard({
     },
     outcomes: {
       narrative:
-        "Groups planning on Nomad finished their itineraries faster, fought about money less, and kept opening the app daily between booking and departure.",
+        "Groups planning on Nexus Agent finished their itineraries faster, fought about money less, and kept opening the app daily between booking and departure.",
       metrics: [
         { value: "3.1×", label: "more trips fully planned before departure day" },
         { value: "−82%", label: "time from first idea to booked consensus" },

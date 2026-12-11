@@ -6,7 +6,6 @@ import { useLenis, usePaper } from "./smooth-scroll";
 import { DxLogo } from "./logo";
 import { pageGate } from "./page-gate";
 import { StaggeredMenu, type StaggeredMenuItem } from "./staggered-menu";
-import { Spring } from "./paper/spring";
 
 const MENU_ITEMS = [
   { label: "Home", to: "/" },
@@ -218,47 +217,32 @@ export function Nav() {
     };
   }, []);
 
-  // The stick spring — the codrops SiteNav mechanic: past 60px of scroll
-  // the bar springs into its raised pill state; back under 20px it springs
-  // out (hysteresis so it never chatters at the threshold). The spring
-  // (response 0.5, underdamped) writes --nav-stick every frame it's
-  // awake, and the header's width/padding/background/border all ride it.
+  // The header stays fixed — no pill morph. A subtle scroll-linked
+  // translate gives a gentle motion that returns to place at the top.
   useEffect(() => {
     if (!paper || !headerRef.current) return;
 
-    const ON = 60;
-    const OFF = 20;
-
-    /* The ELASTIC morph — underdamped (dampingRatio 0.58) so the bar→pill
-       exchange overshoots and settles with a springy bounce, exactly the
-       elastic feel of a physical card snapping into its holder. The
-       spring's live velocity also drives a jelly squash-stretch
-       (--nav-squash): the bar compresses slightly while it's morphing
-       fastest and stretches back as it settles — the whole transition
-       reads as one elastic body, never a linear tween. */
-    const stick = new Spring(0, { response: 0.34, dampingRatio: 0.58 });
-    let stuck = false;
+    let lastY = 0;
+    let ticking = false;
 
     return paper.write((ratio: number) => {
       const y = paper.scrollY();
 
-      if (!stuck && y > ON) {
-        stuck = true;
-        stick.setTarget(1);
-      } else if (stuck && y < OFF) {
-        stuck = false;
-        stick.setTarget(0);
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          // Subtle drift: slight upward movement as you scroll down,
+          // returning to 0 at the top. Max 8px of movement.
+          const drift = Math.min(Math.max(y - lastY, -8), 8);
+          headerRef.current?.style.setProperty("--nav-drift", `${drift}px`);
+          lastY = y;
+          ticking = false;
+        });
       }
 
-      if (stick.sleeping) return;
-
-      stick.step(Math.max(ratio, 0.25) / 60);
-
-      // The jelly channel — velocity (value-units/s, peaks ~12 mid-morph)
-      // mapped to a ≤5% squash, clamped so a violent flick can't distort.
-      const squash = Math.min(Math.abs(stick.velocity) * 0.0042, 0.05);
-      headerRef.current?.style.setProperty("--nav-stick", `${stick.value}`);
-      headerRef.current?.style.setProperty("--nav-squash", `${squash}`);
+      // Keep --nav-stick at 0 — no pill morph ever.
+      headerRef.current?.style.setProperty("--nav-stick", "0");
+      headerRef.current?.style.setProperty("--nav-squash", "0");
     });
   }, [paper]);
 
@@ -384,15 +368,20 @@ export function Nav() {
               <span className="cta-dot" aria-hidden />
               <span className="cta-text">Let&apos;s talk</span>
               <span className="cta-arrow" aria-hidden>
-                <svg viewBox="0 0 16 16" fill="none">
-                  <path
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="1.8"
-                    d="M2.343 8h11.314m0 0L8.673 3.016M13.657 8l-4.984 4.984"
-                  />
-                </svg>
+                {/* placeholder: arrow shape */}
+                <div
+                  style={{
+                    width: 16,
+                    height: 16,
+                    border: `1.8px solid transparent`,
+                    borderTopColor: "currentColor",
+                    borderRightColor: "currentColor",
+                    transform: "rotate(45deg)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                />
               </span>
             </Link>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2, Mail, MapPin, Phone } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -217,15 +217,7 @@ export function ContactView() {
                   {sending ? (
                     <Loader2 className="cta-spin" />
                   ) : (
-                    <svg viewBox="0 0 16 16" fill="none">
-                      <path
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.8"
-                        d="M2.343 8h11.314m0 0L8.673 3.016M13.657 8l-4.984 4.984"
-                      />
-                    </svg>
+                    <span className="wf-arrow-placeholder" aria-hidden />
                   )}
                 </span>
               </button>
@@ -237,19 +229,16 @@ export function ContactView() {
         <div className="flex flex-col gap-4 lg:col-span-5">
           {[
             {
-              icon: Mail,
               label: "Email",
               value: site.email,
               href: `mailto:${site.email}`,
             },
             {
-              icon: Phone,
               label: "Call today",
               value: `${site.phone} · ${site.phoneAlt}`,
               href: `tel:${site.phone.replace(/\s/g, "")}`,
             },
             {
-              icon: MapPin,
               label: "Studio",
               value: site.location,
             },
@@ -259,7 +248,11 @@ export function ContactView() {
                 {/* The icon chip — the .cta flow-fill hover: the blue
                     circle floods the disc and the glyph flips white. */}
                 <span className="flow-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-dx-line bg-dx-raised text-dx-accent">
-                  <c.icon className="h-5 w-5" aria-hidden />
+                  {/* placeholder: simple shape instead of icon */}
+                  <div
+                    className="wf-icon-placeholder"
+                    aria-hidden
+                  />
                 </span>
                 <div>
                   <p className="dx-label mb-1 !text-[9px] text-dx-mute">{c.label}</p>

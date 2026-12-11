@@ -476,74 +476,37 @@ html.dx-cursor.dx-cursor--text summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  position: relative;
-  /* --nav-stick-vis — the live stick value multiplied by the menu veil:
-     1 in normal browsing (the spring's own value drives everything),
-     folding to 0 while the menu overlay is open on tablet + mobile so
-     the pill chrome (frost, border, width shrink, lift) melts away and
-     only the logo + sound + menu buttons float on the white panel. The
-     veil is a registered custom property, so the fold animates both
-     ways — the pill morphs back in as the overlay animates out. */
-  --nav-stick-vis: calc(var(--nav-stick, 0) * var(--nav-menu-veil, 1));
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  /* --nav-stick-vis is now always 0 — no pill morph. The header stays
+     fixed at the top with a consistent look at every scroll position. */
+  --nav-stick-vis: 0;
   transition: --nav-menu-veil 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  /* The codrops-paper nav stick, re-choreographed: --nav-stick (0..1,
-     spring-driven by the Nav component) morphs the bar into its floating
-     pill — and rides a sine arc on the way, so the resting bar LIFTS AWAY
-     off the top and the pill DROPS BACK IN from above (the "morph in
-     from the top" beat). Every property rides the same UNDERDAMPED
-     spring, so the whole bar morphs as one elastic body and settles
-     with a bounce; --nav-squash (the spring's live velocity, ≤5%) adds
-     the jelly squash-stretch while it's mid-flight. */
-  width: calc(100% + var(--nav-stick-vis) * (min(100%, 78rem) - 100%));
-  margin-inline: auto;
-  /* sin(stick × 180°) arcs 0 → 1 → 0 across the morph: the bar leaves
-     upward mid-transition and re-enters as the pill. −135% of its own
-     height clears it fully past the top edge. (Browsers without CSS
-     trig simply skip the drop — the width/radius morph still plays.) */
-  translate: 0 calc(sin(var(--nav-stick-vis) * 180deg) * -135%);
-  /* The jelly channel — squash the height, stretch the width a touch,
-     proportional to how fast the morph is moving. Composes with the
-     translate above (independent transform properties). */
-  scale: calc(1 + var(--nav-squash, 0) * 0.6) calc(1 - var(--nav-squash, 0));
-  padding-block: calc(var(--nav-stick-vis) * 0.55em);
-  padding-inline: calc(var(--nav-stick-vis) * 1.1em);
-  /* Frosted glass — translucent enough that everything behind reads as
-     blurred color, with the blur + saturation doing the frosting.
-     (No explicit -webkit- twin: the CSS pipeline dedupes the pair and
-     would drop the standard property — it adds the prefix itself.) */
-  background: color-mix(
-    in srgb,
-    var(--color-dx-raised) calc(var(--nav-stick-vis) * 88%),
-    transparent
-  );
-  border: 1px solid
-    color-mix(in srgb, var(--color-dx-line) calc(var(--nav-stick-vis) * 100%), transparent);
-  border-radius: calc(var(--nav-stick-vis) * 6.25em);
-  backdrop-filter: blur(calc(var(--nav-stick-vis) * 15px))
-    saturate(calc(1 + var(--nav-stick-vis) * 0.55));
-  box-shadow: 0
-      calc(var(--nav-stick-vis) * 12px)
-      calc(var(--nav-stick-vis) * 36px)
-      rgb(10 10 12 / calc(var(--nav-stick-vis) * 0.14));
+  /* Subtle scroll-linked drift: the header moves slightly as you scroll
+     down and returns to place at the top. --nav-drift is set by the Nav
+     component (max 8px up/down). */
+  translate: 0 var(--nav-drift, 0);
+  width: 100%;
+  margin-inline: 0;
+  padding-block: 1rem;
+  padding-inline: var(--base-padding-x);
+  /* Consistent frosted glass at all times — no stick-based variation. */
+  background: color-mix(in srgb, var(--color-dx-raised) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-dx-line), transparent 40%);
+  border-radius: 0;
+  backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow: 0 1px 0 rgb(10 10 12 / 0.06);
 }
 /* Over the body's dark zones (the tunnel, the Let's-Talk chamber) the
    frosted pill frosts DARK — the glass always fits the background
    behind it, so the header reads seamless on every section. */
 body.is-dark #header-container {
-  background: color-mix(
-    in srgb,
-    #101018 calc(var(--nav-stick, 0) * 82%),
-    transparent
-  );
-  border-color: color-mix(
-    in srgb,
-    rgb(255 255 255 / 0.16) calc(var(--nav-stick, 0) * 100%),
-    transparent
-  );
-  box-shadow: 0
-      calc(var(--nav-stick, 0) * 12px)
-      calc(var(--nav-stick, 0) * 36px)
-      rgb(0 0 0 / calc(var(--nav-stick, 0) * 0.4));
+  background: color-mix(in srgb, #101018 92%, transparent);
+  border-color: color-mix(in srgb, rgb(255 255 255 / 0.16), transparent 40%);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
 }
 #header-logo {
   display: block;
@@ -583,9 +546,7 @@ body.is-dark #header-container {
    stick-shrink still applies on top of this). */
 @media (max-width: 1023px) {
   #header-logo {
-    font-size: calc(
-      clamp(1.12rem, 2.7vw, 1.45rem) * (1 - var(--nav-stick-vis, 0) * 0.3)
-    );
+    font-size: clamp(1.12rem, 2.7vw, 1.45rem);
   }
 }
 /* The logo rides dark over light sections and flips white over the body's
@@ -5033,4 +4994,66 @@ body.is-dark #header-logo {
 @media (prefers-reduced-motion: reduce) {
   .pillar-slide > div { animation: none; }
   .pillar-chip { animation: none; }
+}
+
+/* Wireframe chip placeholders — simple shapes instead of icons */
+.wf-chip-placeholder {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #9ca3af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wf-chip-placeholder.wf-chip-mobile {
+  border-radius: 2px;
+  position: relative;
+}
+.wf-chip-placeholder.wf-chip-mobile::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+.wf-chip-placeholder.wf-chip-tablet {
+  border-radius: 1px;
+}
+.wf-chip-placeholder.wf-chip-desktop {
+  border-radius: 0.5px;
+  position: relative;
+}
+.wf-chip-placeholder.wf-chip-desktop::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 3px;
+  border-radius: 1px;
+  background: #9ca3af;
+}
+
+/* Placeholder arrow shape (replaces SVG icons) */
+.wf-arrow-placeholder {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-top: 1.8px solid currentColor;
+  border-right: 1.8px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* Placeholder icon chip shape */
+.wf-icon-placeholder {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #9ca3af;
+  opacity: 0.6;
 }

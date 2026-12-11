@@ -64,11 +64,11 @@ export function TagRow({
   casing = "upper",
 }: TagRowProps) {
   return (
-    <span className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 ${className}`}>
+    <span className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 ${className}`}>
       {items.map((item, i) => (
         <span
           key={item}
-          className={`whitespace-nowrap font-semibold tracking-[0.08em] ${
+          className={`whitespace-nowrap font-medium tracking-[0.05em] ${
             casing === "upper" ? "uppercase" : ""
           }`}
         >

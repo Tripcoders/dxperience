@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Pause, Play } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import type {
   CaseStudy as CaseStudyData,
@@ -987,13 +987,14 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
                 href={project.liveUrl.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cta group"
-                aria-label={`View live site: ${project.title} — opens in a new tab`}
+                className="flex items-center gap-2 border border-dx-line-strong bg-white px-4 py-2 !text-[10px] text-dx-fg shadow-[0_1px_2px_rgb(10_10_12/0.05)] transition-all duration-300 hover:border-dx-accent hover:text-dx-accent md:flex-none"
+                aria-label={`View project: ${project.title} — opens in a new tab`}
               >
-                <span className="cta-dot" aria-hidden />
-                <span className="cta-text">View live site</span>
-                <span className="cta-arrow" aria-hidden>
-                  <ExternalLink className="h-1.2em w-1.2em" aria-hidden />
+                <span className="dx-label font-medium tracking-tight">View project</span>
+                <span className="text-dx-mute" aria-hidden>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M13 2l7 7-7 7" />
+                  </svg>
                 </span>
               </a>
             </AnimatedContent>
@@ -1047,7 +1048,7 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
           ).map(([k, v]) => (
             <div key={k} className="bg-dx-surface p-5">
               <dt className="dx-label mb-2 !text-[11px] text-dx-mute">{k}</dt>
-              <dd className="text-base font-medium tracking-tight text-dx-fg">{v}</dd>
+              <dd className="text-base font-medium tracking-tight text-dx-fg whitespace-pre-wrap">{v}</dd>
             </div>
           ))}
         </AnimatedContent>
@@ -1178,7 +1179,7 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
                     {project.screensNarrative}
                   </p>
                 )}
-              <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+              <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {project.screens.map((s, i) => {
                   const lay = screenLayout(s);
                   return (
@@ -2047,42 +2048,6 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
           </section>
         </div>
       </div>
-      </div>
-
-      {/* ── Next project ─────────────────────────────────── */}
-      <div className="border-t border-dx-line mt-0 md:mt-0">
-        <button
-          onClick={() => navigate(`/work/${next.slug}`)}
-          data-cursor="view"
-          data-cursor-label="Next case"
-          className="group relative block w-full overflow-hidden text-left"
-          aria-label={`Next case study: ${next.title}`}
-        >
-          <ParallaxImage
-            src={next.cover}
-            alt={next.coverAlt}
-            className="absolute inset-0 h-full w-full opacity-25 transition-opacity duration-700 group-hover:opacity-45"
-            sizes="100vw"
-          />
-          <AnimatedContent
-            distance={38}
-            duration={0.9}
-            stagger={0.1}
-            threshold={0.25}
-            className="dx-pad relative z-10 flex flex-wrap items-center justify-between gap-6 py-20 md:py-28"
-          >
-            <div>
-              <p className="dx-label mb-4 text-dx-accent">Next case study</p>
-              <p className="dx-display text-[13vw] font-normal leading-[0.9] tracking-[-0.02em] transition-transform duration-500 group-hover:translate-x-3 sm:text-7xl md:text-8xl">
-                {next.title}
-              </p>
-              <p className="mt-4 max-w-md text-sm text-dx-mute md:text-base">{next.tagline}</p>
-            </div>
-            <span className="flex h-20 w-20 items-center justify-center rounded-full border border-dx-line-strong transition-all duration-500 group-hover:border-dx-accent group-hover:bg-dx-accent group-hover:text-dx-ink md:h-24 md:w-24">
-              <ArrowRight className="h-8 w-8" aria-hidden />
-            </span>
-          </AnimatedContent>
-        </button>
       </div>
 
       {/* CTA strip */}
