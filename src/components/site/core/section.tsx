@@ -81,3 +81,61 @@ export function TagRow({
     </span>
   );
 }
+
+/** Global Section wrapper — every page section gets a consistent,
+ *  beautiful entry animation: a short vertical rise with fade-in on the
+ *  GSAP power3 curve, staggered for direct children. The wrapper also
+ *  handles scroll-margin for anchored navigation and responsive spacing. */
+export interface SectionProps {
+  children: ReactNode;
+  /** Section id for anchor linking. */
+  id?: string;
+  /** Additional className. */
+  className?: string;
+  /** Override the default entry animation distance (px). */
+  distance?: number;
+  /** Override the default entry animation duration (s). */
+  duration?: number;
+  /** Stagger delay for direct children (s). */
+  stagger?: number;
+  /** Whether to animate on scroll (default) or on mount. */
+  trigger?: "scroll" | "mount";
+  /** Custom threshold for scroll trigger (0-1). */
+  threshold?: number;
+  /** Additional inline styles. */
+  style?: React.CSSProperties;
+}
+
+export function Section({
+  children,
+  id,
+  className = "",
+  distance = 48,
+  duration = 0.8,
+  stagger = 0,
+  trigger = "scroll",
+  threshold = 0.15,
+  style,
+}: SectionProps) {
+  return (
+    <section
+      id={id}
+      className={`scroll-mt-28 ${className}`}
+      style={style}
+    >
+      <AnimatedContent
+        distance={distance}
+        duration={duration}
+        stagger={stagger}
+        trigger={trigger}
+        threshold={threshold}
+        ease="power3.out"
+        className="w-full"
+      >
+        {children}
+      </AnimatedContent>
+    </section>
+  );
+}
+
+export default Section;

@@ -55,22 +55,26 @@ export function BroughtToLife() {
       <div className="btl-band">
         <h2 className="btl-title">
           <PaperText as="span" className="btl-line" duration={1.4}>
-            Hard problems,
+            Product &amp; engineering,
           </PaperText>
           <PaperText as="span" className="btl-line" duration={1.4} delay={0.18}>
-            solved alive.
+            solved with AI.
           </PaperText>
         </h2>
 
         {/* Paragraph — its own parallax plane against the heading. */}
         <ParallaxLayer className="btl-para-wrap" range={42}>
           <PaperText as="p" className="btl-para" duration={1.4} delay={0.2}>
-            I&apos;m the one teams hand the brief nobody else wants — fuzzy
-            problem, tangled code, ship-it-yesterday deadline. One person
-            fusing product strategy, interface design, motion and production
-            code, with agentic AI woven through every step: find the real
-            problem, design the answer, ship the product. The experiences I
-            ship don&apos;t just work. They feel alive.
+            I fuse product strategy, UX engineering, and UX research with
+            deep AI expertise to bridge the gap between what users need and
+            what technology can deliver. A critical-thinking, data-driven
+            approach turns fuzzy problems into measurable insights —
+            shaping solutions that scale through continuous integration,
+            relentless iteration, and feedback loops that compound. From
+            fuzzy brief to shipped product: research grounds the direction,
+            AI accelerates the build, and rigorous testing validates every
+            decision. The result — experiences that don&apos;t just function.
+            They evolve.
           </PaperText>
         </ParallaxLayer>
       </div>

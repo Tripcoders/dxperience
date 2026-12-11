@@ -64,7 +64,7 @@
 .aw-title {
   margin: 16px 0 0;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
   font-size: clamp(1.7rem, 3.1vw, 3.3rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -1806,7 +1806,7 @@
     grid-column: 1 / -1;
     justify-self: center;
     width: min(22.4vw, 440px);
-    margin-top: calc(var(--aw-unison-h) * -0.13);
+    margin-top: calc(var(--aw-unison-h) * 0.08);
   }
 
   .aw-pos-human .aw-card {

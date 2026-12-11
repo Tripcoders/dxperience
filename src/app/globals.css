@@ -4994,17 +4994,11 @@ body.is-dark #header-logo {
 /* footer restructure — recompile marker */
 
 /* ---- Media skeleton — the pre-fill under every case-study image -------
-   A quiet dot-grid pulse that fills the frame until the image decodes,
+   A quiet solid fill that fills the frame until the image decodes,
    then fades away: no empty boxes, ever. */
 .media-skeleton {
-  background-color: color-mix(in srgb, var(--color-dx-fg) 3%, transparent);
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-dx-fg) 13%, transparent) 1px,
-    transparent 1.1px
-  );
-  background-size: 15px 15px;
-  background-position: center;
+  background-color: color-mix(in srgb, var(--color-dx-fg) 5%, transparent);
+  background-image: none;
   animation: media-skeleton-pulse 1.5s ease-in-out infinite;
   z-index: 2;
 }

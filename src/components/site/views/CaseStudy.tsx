@@ -22,6 +22,7 @@ import { TagRow } from "../core/section";
 import { WindowReveal } from "@/components/ui/window-reveal";
 import { AnalyticsChart } from "./analytics-chart";
 import { CapitecLiveDemo } from "./capitec-live-demo";
+import { WireBlock, DeviceShell, DeviceChip } from "./WireframeKit";
 
 /* ── The work-view motion register ──────────────────────────────────
  * The window-open belongs to IMAGES and CARDS only: a small window
@@ -567,216 +568,6 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
   );
 }
 
-/* ── Lo-fi wireframe kit ──────────────────────────────────────────
-   Abstract gray geometry that reads as UI at any fidelity: dashed
-   placeholders, filled CTAs, tiny annotations riding underneath. */
-
-const wfBox = "border border-dashed border-dx-fg/30 bg-dx-fg/[0.03]";
-const wfLabel =
-  "dx-label mt-1.5 block !text-[8px] leading-tight text-dx-mute/70";
-
-function WireBlock({ kind, label }: { kind: WireBlockKind; label?: string }) {
-  switch (kind) {
-    case "status":
-      return (
-        <div className="flex items-center justify-between" aria-hidden>
-          <span className="h-1 w-5 rounded-full bg-dx-fg/25" />
-          <span className="flex gap-1">
-            <span className="h-1 w-1.5 rounded-full bg-dx-fg/25" />
-            <span className="h-1 w-1.5 rounded-full bg-dx-fg/25" />
-          </span>
-        </div>
-      );
-    case "title":
-      return (
-        <div>
-          <div className="h-4 w-2/3 rounded bg-dx-fg/20" aria-hidden />
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-    case "search":
-      return (
-        <div
-          className={`flex h-8 items-center gap-2 rounded-full px-3 ${wfBox}`}
-          aria-hidden
-        >
-          <span className="h-2.5 w-2.5 rounded-full border border-dx-fg/40" />
-          <span className="h-1.5 w-1/3 rounded bg-dx-fg/15" />
-        </div>
-      );
-    case "segment":
-      return (
-        <div>
-          <div className="flex gap-1.5" aria-hidden>
-            <span className="h-7 flex-[1.2] rounded-lg bg-dx-fg/70" />
-            <span className="h-7 flex-1 rounded-lg bg-dx-fg/15" />
-            <span className="h-7 flex-1 rounded-lg bg-dx-fg/15" />
-          </div>
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-    case "card":
-      return (
-        <div>
-          <div
-            className={`flex h-20 flex-col justify-between rounded-xl p-2.5 ${wfBox}`}
-            aria-hidden
-          >
-            <span className="h-2 w-1/2 rounded bg-dx-fg/15" />
-            <span className="flex items-end justify-between">
-              <span className="h-6 w-6 rounded-lg bg-dx-fg/15" />
-              <span className="h-1 w-1/3 rounded bg-dx-fg/15" />
-            </span>
-          </div>
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-    case "hero":
-      return (
-        <div
-          className={`flex h-14 items-center justify-center rounded-lg ${wfBox}`}
-        >
-          {label && (
-            <span className="dx-label !text-[10px] text-dx-dim">{label}</span>
-          )}
-        </div>
-      );
-    case "rows":
-      return (
-        <div>
-          <div className="flex flex-col gap-1.5" aria-hidden>
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                className="flex h-8 items-center gap-2 rounded-lg border border-dx-fg/20 px-2"
-              >
-                <span className="h-2 w-2 rounded-full bg-dx-fg/20" />
-                <span className="h-1.5 flex-1 rounded bg-dx-fg/15" />
-                <span className="h-1 w-1 rotate-45 border-r border-b border-dx-fg/40" style={{ borderWidth: "1.5px" }} />
-              </span>
-            ))}
-          </div>
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-    case "list":
-      return (
-        <div>
-          <div className="flex flex-col gap-1.5" aria-hidden>
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                className="flex h-9 items-center gap-2.5 rounded-lg border border-dx-fg/20 px-2"
-              >
-                <span className="h-6 w-6 shrink-0 rounded-full bg-dx-fg/15" />
-                <span className="flex flex-1 flex-col gap-1">
-                  <span className="h-1.5 w-2/3 rounded bg-dx-fg/20" />
-                  <span className="h-1 w-1/2 rounded bg-dx-fg/10" />
-                </span>
-                <span className="h-1 w-1 rotate-45 border-r border-b border-dx-fg/40" style={{ borderWidth: "1.5px" }} />
-              </span>
-            ))}
-          </div>
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-    case "input":
-      return (
-        <div
-          className={`flex h-10 items-center justify-center rounded-xl ${wfBox}`}
-        >
-          {label && (
-            <span className="dx-label !text-[9px] text-dx-mute/80">{label}</span>
-          )}
-        </div>
-      );
-    case "textarea":
-      return (
-        <div className={`flex h-16 items-start p-2 rounded-xl ${wfBox}`}>
-          {label && (
-            <span className="dx-label !text-[9px] text-dx-mute/80">{label}</span>
-          )}
-        </div>
-      );
-    case "cta":
-      return (
-        <div className="flex h-10 items-center justify-center rounded-full bg-dx-fg shadow-[0_1px_2px_rgb(10_10_12/0.12)]">
-          {label && (
-            <span className="dx-label !text-[10px] text-white">{label}</span>
-          )}
-        </div>
-      );
-    case "tabbar":
-      return (
-        <div>
-          <div className="flex items-center justify-between pt-1" aria-hidden>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <span key={i} className="flex flex-col items-center gap-1">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    i === 2 ? "bg-dx-fg/70" : "bg-dx-fg/25"
-                  }`}
-                />
-                <span
-                  className={`h-0.5 w-4 rounded ${
-                    i === 2 ? "bg-dx-fg/50" : "bg-dx-fg/15"
-                  }`}
-                />
-              </span>
-            ))}
-          </div>
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-    case "bubbles":
-      return (
-        <div>
-          <div className="flex flex-col gap-1.5" aria-hidden>
-            <span className="h-7 w-3/5 rounded-2xl rounded-bl-md bg-dx-fg/10" />
-            <span className="h-7 w-2/5 self-end rounded-2xl rounded-br-md bg-dx-fg/25" />
-            <span className="flex h-5 w-1/4 items-center justify-center gap-1 rounded-full bg-dx-fg/10">
-              <span className="h-1 w-1 rounded-full bg-dx-fg/40" />
-              <span className="h-1 w-1 rounded-full bg-dx-fg/40" />
-              <span className="h-1 w-1 rounded-full bg-dx-fg/40" />
-            </span>
-          </div>
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-    case "empty":
-      return (
-        <div className="flex flex-col items-center gap-2 py-3" aria-hidden>
-          <span className="h-10 w-10 rounded-full border border-dashed border-dx-fg/35" />
-          <span className="h-1.5 w-2/3 rounded bg-dx-fg/15" />
-          <span className="h-1.5 w-1/2 rounded bg-dx-fg/10" />
-        </div>
-      );
-    case "balance":
-      return (
-        <div>
-          <div className="flex items-end gap-2" aria-hidden>
-            <span className="h-2 w-4 rounded bg-dx-fg/20" />
-            <span className="h-7 w-24 max-w-full rounded bg-dx-fg/20" />
-          </div>
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-    case "avatar-row":
-      return (
-        <div>
-          <div className="flex items-center gap-2.5" aria-hidden>
-            <span className="h-9 w-9 shrink-0 rounded-full bg-dx-fg/15" />
-            <span className="flex flex-1 flex-col gap-1.5">
-              <span className="h-1.5 w-1/2 rounded bg-dx-fg/20" />
-              <span className="h-1 w-1/3 rounded bg-dx-fg/10" />
-            </span>
-          </div>
-          {label && <span className={wfLabel}>{label}</span>}
-        </div>
-      );
-  }
-}
-
 /** The attention legend shared by every heat map. */
 function HeatLegend() {
   return (
@@ -785,78 +576,6 @@ function HeatLegend() {
       <span className="h-1.5 w-28 rounded-full bg-gradient-to-r from-sky-300 via-amber-400 to-red-600" />
       <span className="dx-label !text-[9px] text-dx-mute">High attention</span>
     </div>
-  );
-}
-
-/* ── Device wireframe shells ─────────────────────────────────────
-   The same lo-fi kit, dressed per viewport: a phone chrome for mobile
-   frames, a tablet shell, a browser bar for desktop — so a frame reads
-   as the device it was designed for, at every breakpoint of the page. */
-
-function DeviceShell({
-  device,
-  children,
-}: {
-  device: WireDevice;
-  children: ReactNode;
-}) {
-  if (device === "desktop") {
-    return (
-      <div className="dx-round overflow-hidden border border-dx-line bg-white shadow-[0_1px_2px_rgb(10_10_12/0.04)]">
-        {/* browser chrome */}
-        <div className="flex items-center gap-2.5 border-b border-dx-line/70 bg-dx-fg/[0.02] px-3 py-2" aria-hidden>
-          <span className="flex gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-dx-fg/25" />
-            <span className="h-1.5 w-1.5 rounded-full bg-dx-fg/35" />
-            <span className="h-1.5 w-1.5 rounded-full bg-dx-fg/45" />
-          </span>
-          <span className="h-3.5 flex-1 rounded-full border border-dx-fg/15 px-2 pt-[3px]">
-            <span className="dx-label block !text-[6px] leading-none text-dx-mute/70">https://</span>
-          </span>
-        </div>
-        <div className="flex flex-col gap-2.5 p-3.5">{children}</div>
-      </div>
-    );
-  }
-  if (device === "tablet") {
-    return (
-      <div className="dx-round overflow-hidden border border-dx-line bg-white shadow-[0_1px_2px_rgb(10_10_12/0.04)]">
-        {/* tablet chrome — camera dot + status row */}
-        <div className="flex items-center justify-center gap-2 border-b border-dx-line/70 py-2" aria-hidden>
-          <span className="h-1 w-1 rounded-full bg-dx-fg/30" />
-          <span className="h-1 w-10 rounded-full bg-dx-fg/15" />
-        </div>
-        <div className="flex flex-col gap-2.5 p-4">{children}</div>
-      </div>
-    );
-  }
-  /* mobile — the default: status bar + home indicator */
-  return (
-    <div className="dx-round overflow-hidden border border-dx-line bg-white shadow-[0_1px_2px_rgb(10_10_12/0.04)]">
-      <div className="flex items-center justify-between px-3 pt-2" aria-hidden>
-        <span className="dx-label !text-[6px] text-dx-mute/60">9:41</span>
-        <span className="h-1 w-8 rounded-full bg-dx-fg/25" />
-        <span className="flex items-end gap-[2px]">
-          <span className="h-1.5 w-[3px] rounded-[1px] bg-dx-fg/35" />
-          <span className="h-2 w-[3px] rounded-[1px] bg-dx-fg/35" />
-          <span className="h-2.5 w-[3px] rounded-[1px] bg-dx-fg/35" />
-        </span>
-      </div>
-      <div className="flex flex-col gap-2.5 p-3.5">{children}</div>
-      <div className="flex justify-center pb-2 pt-1" aria-hidden>
-        <span className="h-[3px] w-9 rounded-full bg-dx-fg/25" />
-      </div>
-    </div>
-  );
-}
-
-/** The label chip for a wireframe's device. */
-function DeviceChip({ device }: { device: WireDevice }) {
-  const label = device === "desktop" ? "Desktop" : device === "tablet" ? "Tablet" : "Mobile";
-  return (
-    <span className="dx-label rounded-full border border-dx-line px-2 py-0.5 !text-[8px] text-dx-mute">
-      {label}
-    </span>
   );
 }
 
@@ -1253,9 +972,9 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
         </AnimatedContent>
 
         {/* The tag row — full width: the case tag on the left, the
-            live-preview pill on the RIGHT end (under the menu button,
+            live-preview CTA on the RIGHT end (under the menu button,
             the viewport's right edge) on the tag's own axis. This row
-            reads at every breakpoint — the pill never wraps below. */}
+            reads at every breakpoint — the CTA never wraps below. */}
         <div className="mt-8 flex items-center justify-between gap-x-8 gap-y-4">
           <AnimatedContent distance={24} duration={0.7} delay={0.08} threshold={0.2}>
             <span className="dx-label inline-block rounded-full border border-dx-line-strong bg-white px-3.5 py-1.5 !text-[10px] text-dx-fg shadow-[0_1px_2px_rgb(10_10_12/0.05)]">
@@ -1268,14 +987,14 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
                 href={project.liveUrl.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="dx-label group inline-flex items-center gap-2 rounded-full border border-dx-line-strong bg-white px-3.5 py-1.5 !text-[10px] text-dx-fg shadow-[0_1px_2px_rgb(10_10_12/0.05)] transition-colors hover:border-dx-fg/50 hover:text-dx-accent"
-                aria-label={`See the live preview of ${project.title} — opens in a new tab`}
+                className="cta group"
+                aria-label={`View live site: ${project.title} — opens in a new tab`}
               >
-                See preview
-                <ExternalLink
-                  className="h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  aria-hidden
-                />
+                <span className="cta-dot" aria-hidden />
+                <span className="cta-text">View live site</span>
+                <span className="cta-arrow" aria-hidden>
+                  <ExternalLink className="h-1.2em w-1.2em" aria-hidden />
+                </span>
               </a>
             </AnimatedContent>
           ) : (
@@ -2367,17 +2086,6 @@ export function CaseStudyView({ project }: { project: CaseStudyData }) {
             Have a similar problem space?
           </p>
           <div className="flex flex-wrap gap-3">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="dx-label inline-flex items-center gap-2 rounded-full bg-dx-fg px-6 py-3 !text-[10px] text-white transition-colors hover:bg-dx-fg/85"
-              >
-                {project.liveUrl.label}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </a>
-            )}
             <DXButton to="/contact">
               Start a project
             </DXButton>
